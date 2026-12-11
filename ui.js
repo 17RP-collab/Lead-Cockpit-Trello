@@ -211,7 +211,9 @@ const ACT = {
   callres: (d) => callResult(d.r), prevLead: () => nextLead(-1), skipLead: () => { A.settings.queueSkip[A.call.q.filter((x) => A.byId[x])[A.call.i]] = Date.now(); saveSettings(); nextLead(1); },
   requeue: () => { A.call.q = null; A.call.i = 0; render(); }, obj: (d) => { A.call.obj = +d.i; render(); },
   more: () => { A.f.limit += 100; render(); }, csv: () => downloadCsv(), drive: () => driveBackup(true),
+  colMove: (d) => { const vis = A.S.lists.filter((x) => !A.settings.hiddenLists.includes(x.id)); const i = vis.findIndex((x) => x.id === d.list), j = i + +d.dir; if (i < 0 || j < 0 || j >= vis.length) return; return moveList(d.list, vis[j].id, +d.dir > 0); },
   filterList: (d) => { A.f = { ...A.f, list: d.list }; }, showAmp: (d) => { A.f = { ...A.f, amp: d.a }; location.hash = '#/leads'; },
+  staleDone: async () => { const ls = A.leads.filter((l) => l.stale); if (!ls.length || !confirm(`${ls.length} alte Fälligkeiten in Trello als erledigt abhaken? Die Daten bleiben an den Karten sichtbar.`)) return; await write(...ls.map((l) => ({ t: 'due', card: l.id, due: l.due.toISOString(), complete: true }))); toast(`${ls.length} alte Fälligkeiten abgehakt.`); },
   shiftDue: async () => { const d = nextWorkday(); const ops = A.leads.filter((l) => l.dueToday && l.stage !== 'termin').map((l) => { const x = new Date(d); x.setHours(l.due.getHours(), l.due.getMinutes()); return { t: 'due', card: l.id, due: x.toISOString() }; }); await write(...ops); toast(`${ops.length} Wiedervorlagen auf ${fmtD(d, { weekday: 'long' })} verschoben.`); },
   archive: async (d) => { if (confirm('Karte in Trello archivieren? (In Trello jederzeit wiederherstellbar)')) await write({ t: 'archive', card: d.id }); },
   tsel: (d) => { A.tsel = d.id; render(); }, insVar: (d) => { const t = $('#t-body'); const p = t.selectionStart; t.value = t.value.slice(0, p) + d.v + t.value.slice(t.selectionEnd); t.focus(); t.selectionStart = t.selectionEnd = p + d.v.length; },
@@ -275,10 +277,12 @@ document.addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() === 'c') { const b = $('.bigphone .copy'); if (b) { copy(b.dataset.v, 'Nummer ' + b.dataset.v); startTimer(); } }
   }
 });
-document.addEventListener('dragstart', (e) => { const c = e.target.closest('[data-drag]'); if (c) e.dataTransfer.setData('text/plain', c.dataset.drag); });
+document.addEventListener('dragstart', (e) => { const h = e.target.closest && e.target.closest('[data-dragcol]'); if (h) { e.dataTransfer.setData('text/plain', 'col:' + h.dataset.dragcol); return; } const c = e.target.closest('[data-drag]'); if (c) e.dataTransfer.setData('text/plain', c.dataset.drag); });
 document.addEventListener('dragover', (e) => { const c = e.target.closest('[data-drop]'); if (c) { e.preventDefault(); c.classList.add('over'); } });
 document.addEventListener('dragleave', (e) => { const c = e.target.closest('[data-drop]'); if (c) c.classList.remove('over'); });
-document.addEventListener('drop', (e) => { const c = e.target.closest('[data-drop]'); if (!c) return; e.preventDefault(); c.classList.remove('over'); const id = e.dataTransfer.getData('text/plain'); if (A.byId[id]) moveTo(A.byId[id], c.dataset.drop); });
+document.addEventListener('drop', (e) => { const c = e.target.closest('[data-drop]'); if (!c) return; e.preventDefault(); c.classList.remove('over'); const id = e.dataTransfer.getData('text/plain');
+  if (id.startsWith('col:')) { const src = id.slice(4), dst = c.dataset.drop; if (src === dst) return; const vis = A.S.lists.filter((x) => !A.settings.hiddenLists.includes(x.id)).map((x) => x.id); moveList(src, dst, vis.indexOf(src) < vis.indexOf(dst)).catch((err) => toast(err.message, true)); return; }
+  if (A.byId[id]) moveTo(A.byId[id], c.dataset.drop); });
 // Kopieren-Knopf in Zeilen: Klick auf 📋 startet im Anruf-Modus die Uhr
 document.addEventListener('click', (e) => { if (e.target.closest('.copy') && route() === 'anruf') startTimer(); }, true);
 

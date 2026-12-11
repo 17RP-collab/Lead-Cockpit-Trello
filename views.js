@@ -244,9 +244,9 @@ function viewPipeline() {
   const by = {}; for (const l of A.leads) (by[l.list] = by[l.list] || []).push(l);
   const val = (arr) => arr.reduce((n, l) => n + l.premiumValue * 12, 0);
   const t = A.leads.filter((l) => ['termin', 'mandat', 'mandatz', 'angebot', 'bezahlt'].includes(l.stage)).length, w = A.leads.filter((l) => l.stage === 'bezahlt').length;
-  return `<div class="head"><div><h1>Pipeline</h1><p class="sub">Spalten = deine Trello-Listen. Karte ziehen (PC/Mac) oder in der Lead-Akte den Status ändern.</p></div></div>
+  return `<div class="head"><div><h1>Pipeline</h1><p class="sub">Spalten = deine Trello-Listen. Karte ziehen (PC/Mac) oder in der Lead-Akte den Status ändern. Spalten mit ‹ › oder am Titel ziehen, Trello zieht mit.</p></div></div>
   <div class="kpis">${kpi('Im Prozess', A.leads.filter((l) => ['termin', 'mandat', 'mandatz', 'angebot'].includes(l.stage)).length)}${kpi('Abschlussquote', t ? Math.round((w / t) * 100) + ' %' : '–', 'Termin bis bezahlt')}${kpi('Bezahlt', w)}${kpi('Neue Leads 7 Tage', A.leads.filter((l) => Date.now() - l.created < 7 * DAY).length)}</div>
-  <div class="kan">${lists.map((x) => { const arr = (by[x.id] || []).sort((a, b) => b.score - a.score); return `<div class="col" data-drop="${x.id}"><h4>${esc(x.name)} <span class="tag">${arr.length}</span></h4><small class="muted">${STAGES.find(([k]) => k === (A.settings.stageOf[x.id] || guessStage(x.name)))[1]}</small>
+  <div class="kan">${lists.map((x) => { const arr = (by[x.id] || []).sort((a, b) => b.score - a.score); return `<div class="col" data-drop="${x.id}"><h4 class="colh" draggable="true" data-dragcol="${x.id}"><span class="cmv"><button class="cm" data-act="colMove" data-list="${x.id}" data-dir="-1" title="Spalte nach links">‹</button><button class="cm" data-act="colMove" data-list="${x.id}" data-dir="1" title="Spalte nach rechts">›</button></span>${esc(x.name)} <span class="tag">${arr.length}</span></h4><small class="muted">${STAGES.find(([k]) => k === (A.settings.stageOf[x.id] || guessStage(x.name)))[1]}</small>
     ${arr.slice(0, 40).map((l) => `<div class="kc" draggable="true" data-drag="${l.id}" data-act="open" data-id="${l.id}"><b><i class="amp" style="background:${AMPEL[l.ampel.c]}"></i> ${esc(l.name)}${l.hot ? ' 🔥' : ''}</b><span>${esc([l.insurer, l.premium].filter(Boolean).join(' · '))}</span><div class="ft"><span>📞 ${l.attempts}</span>${l.due && !l.dueComplete ? `<span class="${l.overdue ? 'red' : ''}">📅 ${fmtD(l.due, { day: '2-digit', month: '2-digit' })}</span>` : ''}</div></div>`).join('')}
     ${arr.length > 40 ? `<a class="more" href="#/leads" data-act="filterList" data-list="${x.id}">+ ${arr.length - 40} weitere</a>` : ''}</div>`; }).join('')}</div>`;
 }
@@ -258,6 +258,7 @@ function viewTermine() {
   const days = [...Array(7)].map((_, i) => new Date(d0.getTime() + i * DAY));
   const up = A.leads.filter((l) => l.due && !l.dueComplete && l.due >= d0 && l.due < new Date(d0.getTime() + 14 * DAY)).sort((a, b) => a.due - b.due);
   const over = A.leads.filter((l) => l.overdue).sort((a, b) => a.due - b.due);
+  const stale = A.leads.filter((l) => l.stale).sort((a, b) => b.due - a.due);
   const gc = Google.connected();
   const top = callQueue().length;
   return `<div class="head"><div><h1>Termine & Wochenplan</h1><p class="sub">${gc ? '✓ Google Kalender verbunden. Termine und Wiedervorlagen werden dort gespeichert.' : 'Google Kalender nicht verbunden'}</p></div>${gc ? '' : `<button class="btn" data-act="gconnect">Google verbinden</button>`}</div>
@@ -272,7 +273,8 @@ function viewTermine() {
       ${!we && slots ? `<small class="muted">Passend: ${Math.min(slots * 2, top)} Leads aus „Heute zuerst“</small>` : ''}</div>`; }).join('')}</div>
   ${A.week.err ? `<div class="banner bad">${esc(A.week.err)}</div>` : ''}
   <div class="cols">${card('Überfällig', over.map((l) => leadRow(l, 'seit ' + fmtDT(l.due), { tag: 'überfällig', tagc: 'r' })).join('') || '<p class="muted">Nichts überfällig.</p>')}
-  ${card('Nächste 14 Tage', up.map((l) => leadRow(l, fmtDT(l.due), { tag: l.stage === 'termin' ? 'Termin' : 'Wiedervorlage', tagc: l.stage === 'termin' ? 'g' : '' })).join('') || '<p class="muted">Keine Einträge.</p>')}</div>`;
+  ${card('Nächste 14 Tage', up.map((l) => leadRow(l, fmtDT(l.due), { tag: l.stage === 'termin' ? 'Termin' : 'Wiedervorlage', tagc: l.stage === 'termin' ? 'g' : '' })).join('') || '<p class="muted">Keine Einträge.</p>')}</div>
+  ${stale.length ? card(`🗄️ Alte Fälligkeiten (älter als 30 Tage): ${stale.length}`, `<p class="muted">Diese Fälligkeitsdaten stammen aus der Zeit vor der App. Sie zählen nicht als überfällig. <button class="btn sm o" data-act="staleDone">Alle in Trello als erledigt markieren</button></p>` + stale.slice(0, 60).map((l) => leadRow(l, 'fällig war ' + fmtD(l.due, { day: '2-digit', month: '2-digit', year: 'numeric' }), { tag: 'alt', tagc: '' })).join('')) : ''}`;
 }
 async function loadWeek() {
   if (!Google.connected() || A.week.loading || (A.week.at && Date.now() - A.week.at < 120e3)) return;

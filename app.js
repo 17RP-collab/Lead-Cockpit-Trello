@@ -1,6 +1,6 @@
 /* Lead-Cockpit · App-Zustand, Einstellungen, Laden und Schreiben */
 'use strict';
-const VERSION = '1.0.0';
+const VERSION = '1.0.2';
 const DEFAULTS = {
   name: '', signature: '', phone: '', bookingLink: '', boardId: '', googleClientId: '', calendarId: 'primary',
   goalCallsDay: 30, goalTermineWeek: 5, workStart: '09:00', workEnd: '18:00', slotMin: 30, terminLen: 60, feierabend: '18:00',
@@ -124,6 +124,7 @@ function opRequest(op) {
     case 'update': return ['PUT', `/cards/${op.card}`, { name: op.name, desc: op.desc }];
     case 'create': return ['POST', '/cards', { idList: op.list, name: op.name, desc: op.desc, pos: 'top' }];
     case 'archive': return ['PUT', `/cards/${op.card}`, { closed: 'true' }];
+    case 'listpos': return ['PUT', `/lists/${op.list}`, { pos: op.pos }];
     case 'check': return ['PUT', `/cards/${op.card}/checkItem/${op.item}`, { state: op.state }];
   }
 }
@@ -139,7 +140,18 @@ function applyOp(op) {
   if (op.t === 'archive') S.cards = S.cards.filter((c) => c.id !== op.card);
   if (op.t === 'create' && !S.cards.find((c) => c.id === 'tmp' + op.id)) S.cards.unshift({ id: (Math.floor(Date.now() / 1000)).toString(16) + 'tmp' + op.id, name: op.name, desc: op.desc, idList: op.list, idLabels: [], labels: [], dateLastActivity: now, checklists: [], attachments: [] });
   if (op.t === 'check' && card) for (const cl of card.checklists || []) for (const it of cl.checkItems || []) if (it.id === op.item) it.state = op.state;
+  if (op.t === 'listpos') { const x = S.lists.find((y) => y.id === op.list); if (x) x.pos = op.pos; S.lists.sort((p, q) => p.pos - q.pos); return; }
   if (card) card.dateLastActivity = now;
+}
+/* Spalte (Trello-Liste) verschieben: vor bzw. hinter eine andere Liste */
+async function moveList(id, refId, after) {
+  const all = A.S.lists.slice().sort((p, q) => p.pos - q.pos).filter((x) => x.id !== id);
+  let i = all.findIndex((x) => x.id === refId); if (i < 0) return;
+  if (after) i++;
+  const prev = all[i - 1], next = all[i];
+  const pos = prev && next ? (prev.pos + next.pos) / 2 : prev ? prev.pos + 16384 : next.pos / 2;
+  await write({ t: 'listpos', list: id, pos });
+  render();
 }
 async function write(...ops) {
   for (const op of ops) {

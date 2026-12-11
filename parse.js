@@ -52,6 +52,7 @@ function parseTabbed(raw) {
     const em = p.match(/^(\S+@\S+)\s+([\d\s]{6,})$/); if (em) { if (!f.email) f.email = em[1]; if (!f.phone) f.phone = em[2]; continue; }
     if (!f.inDate && i === 0 && isDate(p)) { f.inDate = normDate(p, 90); continue; }
     if (/^privat versichert|^gesetzlich/i.test(p)) { f.kind = p; continue; }
+    if (/^sonstige$/i.test(p)) continue;
     if (isEmail(p)) { if (!f.email) f.email = p; continue; }
     if (!seenJob && isJob(p)) { f.job = p; seenJob = true; continue; }
     if (seenJob && !f.birth && (isDate(p) || /^\d{1,3}$/.test(p)) && !seenInsurer) { f.birth = isDate(p) ? normDate(p, 26) : ''; if (!f.birth && +p >= 30 && +p <= 110) f.age = +p; continue; }
@@ -75,6 +76,8 @@ function parseTabbed(raw) {
 }
 function parseFree(raw) {
   const f = {};
+  raw = raw.replace(/^\s*((free\s+)?dolly(\s+leads?)?|danny\s+leads?)\s*/i, '');
+  const fr = raw.match(/\b(Frau|Herr)\s+([A-ZÄÖÜ][\wäöüß\-]+)/);
   let s = ' ' + raw.replace(/\s+/g, ' ').trim() + ' ';
   const em = s.match(/\s(\S+@\S+\.\S+)\s/); if (em) { f.email = em[1]; s = s.replace(em[1], ' '); }
   const dt = s.match(/\s(\d{4}-\d{2}-\d{2})\s/); if (dt) { f.inDate = dt[1]; s = s.replace(dt[1], ' '); }
@@ -91,6 +94,46 @@ function parseFree(raw) {
   const pm = raw.match(/(unter 450|über 1000|450\s*-\s*1000)/i); if (pm) f.premium = premiumBand(pm[1]);
   f.first = nameWords.length > 1 ? nameWords[0] : '';
   f.last = nameWords.length > 1 ? nameWords.slice(1).join(' ') : nameWords[0] || '';
+  if (fr) { f.title = fr[1]; f.first = ''; f.last = fr[2]; }
+  return f;
+}
+/* Zeile ohne Tabs (Tabs beim Kopieren verloren), z. B. "7/29/24 Privat versichert Tarnigk, Martin m@x.de 35692491 Rentner/in 12/6/50 Generali 450 - 1000 1550 über 30 Jahre" */
+const DATE_TOK = /^(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}\.\d{1,2}\.\d{2,4}|\d{4}-\d{2}-\d{2})$/;
+function parseRow(raw) {
+  const f = {};
+  let s = raw.replace(/(\d{4}-\d{2}-\d{2})T[\d:.]*Z?/g, ' $1 ').replace(/([A-Za-zÄÖÜäöüß])(\d{4}-\d{2}-\d{2})/g, '$1 $2').replace(/\s+/g, ' ').trim();
+  const toks = s.split(' ');
+  const emI = toks.findIndex(isEmail);
+  if (emI >= 0) f.email = toks[emI];
+  const kindI = toks.findIndex((t, i) => /^(privat|gesetzlich)$/i.test(t) && /^versichert$/i.test(toks[i + 1] || ''));
+  // Name: zwischen "Privat versichert" (oder letztem Datum davor) und der E-Mail
+  let a, b = emI >= 0 ? emI : toks.length;
+  if (kindI >= 0 && kindI < b) { f.kind = toks[kindI] + ' versichert'; a = kindI + 2; const d = toks.slice(0, kindI).find((t) => DATE_TOK.test(t)); if (d) f.inDate = normDate(d, 90); }
+  else { let last = -1; toks.slice(0, b).forEach((t, i) => { if (DATE_TOK.test(t)) last = i; }); a = last + 1; if (last >= 0) f.inDate = normDate(toks[last], 90); }
+  let nm = toks.slice(a, b).filter((w) => !/^(offen|\/|-)$/i.test(w) && !/\d/.test(w));
+  if (emI < 0) { const stop = nm.findIndex((w) => isJob(w) || INS_RX.test(w)); if (stop >= 0) nm = nm.slice(0, stop); nm = nm.slice(0, 3); }
+  const joined = nm.join(' ');
+  if (joined.includes(',')) { const [l, fi] = joined.split(',').map((x) => x.trim()); f.last = l; f.first = fi || ''; }
+  else { f.first = nm.length > 1 ? nm[0] : ''; f.last = nm.length > 1 ? nm.slice(1).join(' ') : nm[0] || ''; }
+  // Nach der E-Mail: Zahlen bis zum Beruf = Telefon (+ PLZ)
+  const rest = toks.slice(emI >= 0 ? emI + 1 : b);
+  const jobI = rest.findIndex(isJob);
+  if (jobI >= 0) f.job = rest[jobI];
+  const nums = []; for (const t of (jobI >= 0 ? rest.slice(0, jobI) : rest)) { if (/^[+\d][\d\/\-()]*$/.test(t)) nums.push(t); else if (nums.length) break; }
+  if (nums.length > 1 && /^\d{5}$/.test(nums[nums.length - 1])) f.zip = nums.pop();
+  if (nums.length === 1 && /^\d{5}$/.test(nums[0])) f.zip = nums.pop();
+  if (nums.length) f.phone = nums.join(' ');
+  const after = jobI >= 0 ? rest.slice(jobI + 1) : rest;
+  const bd = after.find((t) => DATE_TOK.test(t) || /^\d{4}-\d{2}-\d{2}T?$/.test(t)); if (bd) f.birth = normDate(bd.replace(/T$/, ''), 26);
+  for (let n = 3; n >= 1 && !f.insurer; n--) for (let k = 0; k + n <= rest.length; k++) { const c = rest.slice(k, k + n).join(' '); if (INS_RX.test(c)) { f.insurer = c; break; } }
+  const pm = s.match(/(unter\s*450|über\s*1000|450\s*€?\s*-\s*1000)/i); if (pm) f.premium = premiumBand(pm[1]);
+  const pmEnd = pm ? s.slice(s.indexOf(pm[0]) + pm[0].length) : '';
+  const ded = pmEnd.match(/^\s*(€\s*)*(\d{2,5})(?=\s|$)/); if (ded) f.deductible = ded[2];
+  const since = s.match(/((über|unter)\s+)?\d+\s+Jahre/i); if (since) f.since = since[0];
+  // weitere Telefonnummer irgendwo hinten (z. B. "+4915226380772 Mobil")
+  for (const t of after) { const d = t.replace(/\D/g, ''); if (/^(\+|0)/.test(t) && d.length >= 9 && d.length <= 15 && !DATE_TOK.test(t)) { if (!f.phone || /^\d{1,5}$/.test(f.phone.replace(/\D/g, ''))) f.phone = t; else if (normPhone(t) !== normPhone(f.phone)) f.phone2 = t; } }
+  if (f.phone && f.phone.replace(/\D/g, '').length < 6) delete f.phone;
+  if (!f.last && f.email) f.last = f.email.split('@')[0];
   return f;
 }
 function parseDesc(desc) {
@@ -112,7 +155,10 @@ function parseCard(card) {
   if (fromDesc) {
     f = fromDesc;
     if (!f.first && !f.last) { const t = card.name.split('·')[0].trim().split(' '); f.first = t.length > 1 ? t[0] : ''; f.last = t.slice(t.length > 1 ? 1 : 0).join(' '); }
-  } else f = card.name.includes('\t') ? parseTabbed(card.name) : parseFree(card.name);
+  } else f = card.name.includes('\t') ? parseTabbed(card.name) : (/(privat|gesetzlich)\s+versichert/i.test(card.name) || (/\S+@\S+\.\S+/.test(card.name) && isJob(card.name))) ? parseRow(card.name) : parseFree(card.name);
+  // "Nachname, Vorname"
+  if (f.first && /,$/.test(f.first)) { const x = f.first.replace(/,$/, ''); f.first = f.last; f.last = x; }
+  else if (!f.first && /,/.test(f.last || '')) { const [l, fi] = f.last.split(',').map((x) => x.trim()); f.last = l; f.first = fi || ''; }
   f.first = cap(f.first || ''); f.last = cap(f.last || '');
   f.phone = normPhone(f.phone); f.phone2 = normPhone(f.phone2);
   f.premium = premiumBand(f.premium || '');
@@ -132,4 +178,4 @@ function cleanedCard(card, lead) {
   const desc = rows.join('\n') + `\n\n${MARK}\nOriginal-Titel: ${card.name.replace(/\t/g, ' | ')}` + (old ? `\n\n${old}` : '');
   return { name: title, desc };
 }
-if (typeof module !== 'undefined') module.exports = { parseCard, cleanedCard, normPhone, premiumBand, parseTabbed, parseFree, parseDesc };
+if (typeof module !== 'undefined') module.exports = { parseCard, cleanedCard, normPhone, premiumBand, parseTabbed, parseFree, parseRow, parseDesc };

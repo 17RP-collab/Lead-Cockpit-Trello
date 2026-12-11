@@ -85,8 +85,9 @@ function buildLeads(S, settings) {
     };
     l.waNum = waNumber(l.phone) || waNumber(l.phone2);
     l.calledToday = !!(l.lastCall && sameDay(l.lastCall, now));
-    l.dueToday = !!(due && !l.dueComplete && due < new Date(today0.getTime() + DAY));
-    l.overdue = !!(due && !l.dueComplete && due < today0);
+    l.stale = !!(due && !l.dueComplete && due < new Date(today0.getTime() - 30 * DAY));
+    l.dueToday = !!(due && !l.dueComplete && !l.stale && due < new Date(today0.getTime() + DAY));
+    l.overdue = !!(due && !l.dueComplete && !l.stale && due < today0);
     l.ampel = ampel(l, now);
     l.score = score(l, now, settings);
     l.nf = nfStep(l, now, settings);

@@ -99,3 +99,5 @@ table.kv{width:100%;border-collapse:collapse;font-size:14px}.kv td{padding:6px 4
   .head .btn.big{width:100%}.filters>*{flex:1 1 45%}
   .row .acts .ib{width:42px;height:42px}
 }
+
+.colh{cursor:grab;display:flex;align-items:flex-start;gap:6px}.colh .tag{margin-left:auto}.cmv{display:inline-flex;gap:2px;flex:none}.cm{border:0;background:var(--card);color:var(--text);border-radius:6px;width:22px;height:22px;line-height:20px;font-size:16px;cursor:pointer;padding:0}.cm:hover{background:var(--p);color:#fff}
