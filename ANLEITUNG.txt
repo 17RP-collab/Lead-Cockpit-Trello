@@ -1,0 +1,108 @@
+LEAD-COCKPIT FÜR TRELLO · Anleitung
+Version 1.0.0 · für iPhone, Android und Mac
+
+Die App liest und schreibt direkt in dein Trello-Board (du wählst es beim ersten Start).
+Es gibt keinen eigenen Server. Deine Lead-Daten liegen nur in Trello und auf deinen Geräten.
+
+
+1. APP ONLINE STELLEN MIT GITHUB PAGES (einmalig, ca. 10 Minuten, kostenlos)
+
+  a) github.com öffnen > „Sign up“ > kostenloses Konto anlegen (Benutzername merken, z. B. maxmuster).
+  b) Oben rechts „+“ > „New repository“. Name: lead-cockpit. „Public“ wählen
+     (kostenlose Seiten gehen nur mit öffentlichen Ordnern; es liegt nur der App-Code dort,
+     keine Lead-Daten). „Create repository“.
+  c) Auf der neuen Seite „uploading an existing file“ anklicken. Den INHALT des Ordners
+     „lead-cockpit-trello“ (alle Dateien und den Ordner icons, nicht den Ordner selbst)
+     in das Feld ziehen > unten „Commit changes“.
+  d) „Settings“ > links „Pages“ > bei „Branch“ „main“ und „/ (root)“ wählen > „Save“.
+  e) Nach 1 bis 2 Minuten steht oben die Adresse, z. B. https://maxmuster.github.io/lead-cockpit/
+  Updates: neue Dateien wieder über „Add file > Upload files“ hochladen (gleiche Namen ersetzen).
+
+2. MIT TRELLO VERBINDEN (einmalig)
+
+  a) trello.com/power-ups/admin öffnen > „Neu“ > Name „Lead-Cockpit“, Arbeitsbereich wählen
+     (falls du im Arbeitsbereich „Business-Chance“ kein Admin bist: eigenen kostenlosen
+     Arbeitsbereich anlegen, das Board muss nicht dort liegen).
+  b) Links „API-Schlüssel“ > „Neuen API-Schlüssel generieren“.
+  c) Bei „Erlaubte Ursprünge“ eintragen: https://DEINNAME.github.io
+  d) App öffnen, API-Schlüssel einfügen, „Speichern“, dann „Mit Trello verbinden“ > „Erlauben“.
+     Klappt die Rückleitung nicht (manchmal auf dem iPhone): „Klappt die Weiterleitung nicht?“
+     aufklappen, Link öffnen, angezeigtes Token kopieren und einfügen.
+Das musst du auf jedem Gerät einmal machen. Einstellungen (Ziele, Vorlagen, Buchungslink …)
+werden in Trello gesichert und auf den anderen Geräten automatisch übernommen.
+
+
+3. GOOGLE KALENDER UND DRIVE (einmalig)
+
+  a) console.cloud.google.com > Projekt anlegen („Lead-Cockpit“).
+  b) „APIs & Dienste > Bibliothek“: „Google Calendar API“ und „Google Drive API“ aktivieren.
+  c) „OAuth-Zustimmungsbildschirm“: Extern, App-Name „Lead-Cockpit“, deine E-Mail,
+     unter „Testnutzer“ deine Google-Adresse eintragen.
+  d) „Anmeldedaten > OAuth-Client-ID“: Typ „Webanwendung“.
+     Autorisierte JavaScript-Quellen:  https://DEINNAME.github.io
+     Autorisierte Weiterleitungs-URIs: die Adresse, die in der App unter Einstellungen bei
+     „Weiterleitungs-URI für Google“ steht (z. B. https://DEINNAME.github.io/lead-cockpit/ )
+  e) Client-ID kopieren > App > Einstellungen > „Google OAuth Client-ID“ > „Verbinden“.
+Google gibt dem Browser nur 1 Stunde Zugang. Die App erneuert das beim Öffnen still im
+Hintergrund (kurzes Neuladen), solange du bei Google angemeldet bist.
+
+
+4. ALS APP INSTALLIEREN
+
+  iPhone:  Adresse in Safari öffnen > Teilen > „Zum Home-Bildschirm“.
+  Android: Adresse in Chrome öffnen > ⋮ > „App installieren“.
+  Mac:     Safari > Ablage > „Zum Dock hinzufügen“  oder  Chrome > ⋮ > „Installieren“.
+
+
+5. DIE WICHTIGSTEN FUNKTIONEN
+
+Heute       Fällige Wiedervorlagen und Termine, „Heute zuerst anrufen“ nach Lead-Score,
+            Nachfassen, Geburtstage, neue Leads, Ziele, Prognose, Feierabend-Abfrage.
+Lead-Akte   Antippen eines Leads. Die Telefonnummer wird sofort kopiert (abschaltbar),
+            📋 kopiert erneut, 📞 ruft direkt an (Mac: über das iPhone).
+            Status = Trello-Liste, Anruf eintragen, Notizen mit Schnellknöpfen und Diktat,
+            Termin, Wiedervorlage, Hot, Abschluss-Checkliste, Dokumente/Fotos hochladen,
+            Kundendaten bearbeiten. Alles landet als Kommentar/Änderung in Trello.
+Anruf-Modus Lead für Lead: Nummer, Uhr, Ergebnis-Knöpfe, Notiz, Einwand-Helfer, Verlauf.
+            Mac-Tasten: 1 bis 7 = Ergebnis, N = weiter, C = Nummer kopieren, ⌘K = Suche.
+            Mailbox/nicht erreicht: automatisch Wiedervorlage am nächsten Werktag zur
+            besten Anrufzeit. Kein Interesse: Karte wandert nach „Kein Interesse“.
+            Termin gemacht: Termin-Fenster mit freien Zeiten aus Google, Karte wandert
+            nach „Termin“, Eintrag im Google Kalender, danach Bestätigung per WhatsApp/Mail.
+Pipeline    Spalten = Trello-Listen, am Mac per Ziehen verschieben.
+Termine     Wochenplan mit freien Slots aus Google, überfällig, nächste 14 Tage.
+Vorlagen    Alle Mail- und WhatsApp-Texte bearbeiten oder neu anlegen. Ohne Gedankenstriche,
+            {buchungssatz} fügt deinen Buchungslink ein (Einstellungen > Buchungslink).
+Aktion 2027 Beitragserhöhungs-Mail je Gesellschaft der Reihe nach senden, Rückhol-Mail für
+            frühere Absagen. Angeschriebene werden in Trello vermerkt.
+Auswertung  Anrufe pro Tag, beste Anrufzeit, Lead-Qualität und Kosten je Liste
+            (€ je Lead eintragen), Dubletten (archivieren = in Trello wiederherstellbar),
+            Geburtstage, Empfehlungen anfragen, eingeschlafene Leads.
+Einstellungen  Profil, Buchungslink, Ziele, Arbeitszeit, Listen/Stufen, Dark Mode, große Schrift,
+            Kartentitel aufräumen, Leads einfügen, CSV, tägliches Backup in Google Drive.
+
+Kartentitel aufräumen: Titel wird „Vorname Nachname · Gesellschaft“, die Daten stehen als
+Zeilen in der Kartenbeschreibung, der alte Titel bleibt darunter gespeichert. Vorher zeigt
+die App eine Vorschau. Für ca. 1.000 Karten dauert es einige Minuten.
+
+Offline: Ohne Netz siehst du den letzten Stand und kannst weiterarbeiten. Änderungen
+werden gesendet, sobald wieder Netz da ist (oben rechts „⏳ Anzahl“).
+
+Wie die App in Trello speichert:
+  Anruf       Kommentar „📞 Anruf: Mailbox (1:23)“
+  Notiz       normaler Kommentar
+  Termin      Fälligkeitsdatum der Karte + Kommentar „📅 Termin: …“
+  Wiedervorlage  Fälligkeitsdatum + Kommentar „🔁 Wiedervorlage: …“
+  Mail/WhatsApp  Kommentar „✉️ Mail: Vorlage“ bzw. „💬 WhatsApp: Vorlage“
+  Hot         Label „🔥 Hot“
+  Einstellungen  archivierte Karte „⚙️ Lead-Cockpit Einstellungen <Trello-Name> (nicht löschen)“, je Person eine
+
+
+6. KOLLEGEN
+
+Ein Kollege nutzt dieselbe App-Adresse (oder lädt die Zip auf sein eigenes GitHub).
+Er verbindet sich mit seinem EIGENEN Trello-Konto und wählt sein Board. Dein API-Schlüssel ist
+kein Geheimnis, du kannst ihn ihm geben; er kann auch einen eigenen anlegen.
+Sein Zugang, seine Einstellungen, Ziele und Vorlagen bleiben getrennt von deinen.
+Arbeitet er auf demselben Board, sieht er dort alle Karten (so wie in Trello selbst)
+und seine Notizen erscheinen bei dir mit seinem Namen.
