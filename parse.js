@@ -28,7 +28,8 @@ function normPhone(s) {
   if (d.startsWith('+49')) d = '0' + d.slice(3);
   else if (d.startsWith('0049')) d = '0' + d.slice(4);
   else if (/^49\d{9,}$/.test(d)) d = '0' + d.slice(2);
-  else if (!d.startsWith('0') && d.length >= 6) d = '0' + d;
+  else if (d.startsWith('00')) d = '+' + d.slice(2); // Auslandsnummer
+  else if (!d.startsWith('0') && !d.startsWith('+') && d.length >= 6) d = '0' + d;
   return d;
 }
 function premiumBand(s) {

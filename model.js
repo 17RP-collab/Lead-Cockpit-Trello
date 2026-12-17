@@ -21,7 +21,7 @@ function guessStage(name) {
 const startOfDay = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const sameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const startOfWeek = (d = new Date()) => { const s = startOfDay(d); return new Date(s.getTime() - ((s.getDay() + 6) % 7) * DAY); };
-const nextWorkday = (d = new Date()) => { let x = new Date(startOfDay(d).getTime() + DAY); while (x.getDay() === 0 || x.getDay() === 6) x = new Date(x.getTime() + DAY); return x; };
+const nextWorkday = (d = new Date()) => { let x = new Date(startOfDay(d).getTime() + DAY); while (x.getDay() === 0 || x.getDay() === 6 || (typeof isHoliday === 'function' && isHoliday(x))) x = new Date(x.getTime() + DAY); return x; };
 
 function parseComment(text) {
   const t = String(text || '');

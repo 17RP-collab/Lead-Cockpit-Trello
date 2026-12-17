@@ -309,4 +309,4 @@ async function boot() {
   if (Trello.token) { await loadCache(); render(); sync(); } else render();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-boot();
+// Start: siehe v11.js (boot() wird dort aufgerufen, nachdem alle Erweiterungen geladen sind)
