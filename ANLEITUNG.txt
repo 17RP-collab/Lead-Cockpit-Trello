@@ -1,5 +1,5 @@
 LEAD-COCKPIT FÜR TRELLO · Anleitung
-Version 1.4.0 · für iPhone, Android und Mac
+Version 1.5.0 · für iPhone, Android und Mac
 
 Die App liest und schreibt direkt in dein Trello-Board (du wählst es beim ersten Start).
 Es gibt keinen eigenen Server. Deine Lead-Daten liegen nur in Trello und auf deinen Geräten.
@@ -183,11 +183,82 @@ Grenzen (ehrlich):
   Trello kennt.
 
 
-8. UPDATE AUF 1.4.0 HOCHLADEN
+8. NEU IN 1.5
+
+Alles ist unter Einstellungen > „🧩 Funktionen ein und aus“ einzeln abschaltbar.
+
+↔️ Lead-Akte blättern
+  Lead in einer Liste antippen (Pipeline-Spalte, Leads, Heute, Aktion). Oben steht „3 von 25“.
+  Mit ← → ↑ ↓ oder J und K zum nächsten oder vorherigen Lead, Esc schließt. Am Handy die
+  Pfeil-Knöpfe ‹ › oben in der Akte. In der Akte tragen die Tasten 1 bis 7 das Ergebnis ein,
+  danach springt die App automatisch zum nächsten Lead (abschaltbar).
+
+⌨️ Tasten (nur außerhalb von Textfeldern)
+  J / K nächster oder vorheriger Lead (Anruf-Modus und Akte), 1 bis 7 Ergebnis, ⌘K oder Strg+K
+  Suche, ? Hilfe, L Leitfaden-Fenster, Q Schnell-Anruf-Modus, M Notiz nur auf diesem Gerät
+  (früher K, K heißt jetzt „zurück“).
+
+⚡ Schnell-Anruf-Modus (Taste Q oder Knopf im Anruf-Modus)
+  Nur Nummer, Ergebnis-Knöpfe und Notiz. Ideal für schnelle Anruf-Blöcke am Handy.
+
+↩️ Rückgängig
+  Nach einem Ergebnis im Anruf-Modus hast du jetzt standardmäßig 5 Sekunden zum Zurücknehmen.
+  Einstellbar unter Einstellungen (0 = aus).
+
+🔥 Heiße Leads stehen in der Warteschlange und in „Alle Leads“ immer oben.
+
+🔁 Wiedervorlage nach Kontakt
+  Tippst du außerhalb des Anruf-Modus auf 📞, fragt die App danach unten „Wie lief der Anruf?“.
+  Unter Heute siehst du „Ohne Kontakt seit 7 Tagen“ (Tage einstellbar) mit „🔁 morgen“.
+  Kontakt zählt, sobald du ein Ergebnis einträgst oder auf 📞 tippst.
+
+📲 Anruf-Weg und WhatsApp (je Gerät getrennt, Einstellungen > „Anrufen und WhatsApp“)
+  Normal: Telefon-App. Webex: öffnet die Webex-App mit der Nummer (bitte einmal testen).
+  Satellite: Satellite hat keinen offiziellen Link zum Anrufen, die App kopiert die Nummer,
+  du fügst sie in Satellite ein. WhatsApp: öffnet den Chat, dort auf den Hörer tippen.
+  🎥 Zusätzlicher Webex-Knopf neben 📞 (abschaltbar).
+  WhatsApp oder WhatsApp Business: Android öffnet gezielt die gewählte App. Auf iPhone und Mac
+  öffnet der Link die installierte WhatsApp-App, sind beide installiert, meist das normale.
+
+✉️ Aktion 2027 (Reiter „Aktion 2027“)
+  Liste mit Status ⚪ offen, 📤 gesendet, ↩️ geantwortet, 📅 Termin. 💬 öffnet WhatsApp sofort mit
+  dem fertigen Text der passenden Gesellschaft, senden musst du in WhatsApp selbst. Danach steht
+  „💬 WhatsApp: …“ in Trello. Serien-Versand: „WhatsApp der Reihe nach“ oder „Mails der Reihe nach“.
+  ↩️ Antwort-Merker: tippen, wenn der Kunde geantwortet hat (auch in der Lead-Akte).
+  Beste Sendezeit: rechnet die App aus deinen gesendeten Nachrichten und Antworten aus
+  (ab 10 Nachrichten und 3 Antworten).
+  Warnungen: wenn dieselbe Vorlage schon an den Lead ging, und ab dem Tageslimit
+  (Standard 50 Nachrichten, einstellbar). Schützt vor Sperren bei WhatsApp.
+
+📝 Vorlagen
+  Je Anlass: Erstkontakt, Aktion 2027, Terminbestätigung, No-Show, Rückhol, Antworten.
+  Für 30 Gesellschaften je eine WhatsApp- und eine Mail-Vorlage zur Erhöhung 2027 mit Spanne
+  „ca. 2 bis 19 Prozent“ und dem Wert der Gesellschaft (Stand 25.11.2026, Marktauswertung
+  hc consulting und Angaben der Gesellschaften; verbindlich ist das Schreiben des Kunden).
+  Platzhalter: {vorname}, {gesellschaft}, {beitrag}, {termin}, {buchungslink}, {absender}
+  (dein Name mit Signatur), {meinname}, {erhoehung} u. a. Alles bearbeitbar, eigene anlegen,
+  „Original wiederherstellen“ je Vorlage oder „Alle auf Standard“.
+  Vorschau mit echten Daten: Lead auswählen, fertigen Text sehen. Statistik je Vorlage:
+  wie oft gesendet, Antworten, Termine danach.
+  Antwort-Vorlagen auf Kundenantworten: Was kostet das, Infos, kein Interesse, woher die Nummer,
+  später melden, schon einen Berater, ist das seriös, ja gern Termin.
+  🏢 Die Akte erkennt die Gesellschaft und schlägt die passende Vorlage vor.
+
+📅 Heute
+  Terminerinnerung am Vortag (💬 oder ✉️), Wochenziel mit Anrufen und Terminen,
+  „Ohne Kontakt seit 7 Tagen“, Wochen-Sicherung.
+
+📖 Leitfaden-Fenster (Taste L): Gesprächsleitfaden und häufige Einwände neben dem Lead.
+🔎 Verlauf-Suche in der Lead-Akte. 🏷️ Filter nach eigenen Etiketten in „Alle Leads“.
+🗄️ Wochen-Sicherung: am Computer automatisch einmal pro Woche als Datei (Downloads),
+  am Handy über die Karte unter Heute.
+
+
+9. UPDATE AUF 1.5.0 HOCHLADEN
 
   GitHub > dein Repository > „Add file“ > „Upload files“ > ALLE Dateien aus dem Zip-Ordner
   „lead-cockpit-trello“ (auch den Ordner icons) hineinziehen > „Commit changes“.
-  Neue Dateien: v11.js, v12.js, v13.js, v11.css.
-  Geänderte Dateien: index.html, sw.js, app.js, ui.js, model.js, parse.js, ANLEITUNG.txt.
-  Nach 1 bis 2 Minuten die App öffnen. Oben in den Einstellungen steht dann „Version 1.4.0“.
+  Neue Dateien in 1.5: v15.js, v15.css. Geändert: index.html, sw.js, app.js, v13.js, ANLEITUNG.txt.
+  (Kommst du von 1.0.x: auch v11.js, v12.js, v13.js, v11.css, ui.js, model.js, parse.js.)
+  Nach 1 bis 2 Minuten die App öffnen. Oben in den Einstellungen steht dann „Version 1.5.0“.
   Steht dort noch die alte Version: App ganz schließen und neu öffnen (manchmal zweimal).

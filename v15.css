@@ -1,0 +1,25 @@
+/* Lead-Cockpit für Trello 1.5 */
+.v15nav{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:14px;color:var(--muted);white-space:nowrap}.v15nav .ib:disabled{opacity:.35;cursor:default}
+.sh-head{display:flex;align-items:center;gap:10px}
+.v15ins{margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#tlq{margin:0 0 8px}
+.btn.on{background:var(--gs);border-color:var(--g);color:var(--g)}
+#v15ask{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(82px + var(--safe-b));z-index:61;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:94vw;font-size:14px}
+@media (min-width:900px){#v15ask{bottom:24px}}
+#v15guide{position:fixed;right:12px;top:72px;bottom:90px;width:min(380px,92vw);overflow:auto;z-index:55;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.2)}
+#v15guide .gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#v15guide details{border-top:1px solid var(--line);padding:6px 0}#v15guide summary{cursor:pointer;font-weight:600}
+.v15heute{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:14px}.v15heute>.card{margin:0}
+.v15week .wg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.v15week small{display:block;color:var(--faint)}.v15week b{font-size:20px}
+.v15st,.v15cat,.v15tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.v15cat input{max-width:220px;margin-left:auto}
+.v15akh{display:flex;flex-wrap:wrap;gap:14px;margin:6px 0;font-size:14px}.v15akh .bad{color:var(--r)}
+.tag.st-offen{background:var(--ps);color:var(--muted)}.tag.st-gesendet{background:var(--as);color:var(--a)}.tag.st-geantwortet{background:var(--ps);color:var(--p)}.tag.st-termin{background:var(--gs);color:var(--g)}
+.row.lead .acts .btn{white-space:nowrap}
+.tpl .it small{display:block;font-size:12px}
+.v15prev .pv{white-space:normal;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}.v15prev h3 select{width:auto;max-width:60%;margin-left:8px;font-size:13px;padding:4px 8px}
+.btn.webex{margin-left:4px}
+/* Schnell-Anruf-Modus: nur Nummer, Ergebnis und Notiz */
+html.qc .cols.call{grid-template-columns:1fr!important}html.qc .cols.call>div:last-child{display:none}
+html.qc .cols.call .qn,html.qc .cols.call .hints,html.qc .tools,html.qc .moodrow,html.qc #v11blk,html.qc .goalbar,html.qc .banner.pin,html.qc .cols.call .row-btns.wrap{display:none!important}
+html.qc .bigphone .btn{font-size:20px;padding:14px 18px}
+@media (max-width:700px){.v15nav{font-size:13px}.v15cat input{max-width:none;margin-left:0}.head .row-btns{flex-wrap:wrap}
+.row.lead[class*="ak-"]{flex-wrap:wrap}.row.lead[class*="ak-"] .t{flex:1 1 55%;min-width:0}.row.lead[class*="ak-"] .acts{width:100%;justify-content:flex-end;display:flex;gap:6px}}

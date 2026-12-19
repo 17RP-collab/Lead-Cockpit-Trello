@@ -334,4 +334,4 @@ logCall = async function (l, result, sec, note) {
 };
 const _write13 = write;
 write = function (...ops) { if (V.keepDue) ops = ops.filter((o) => !(o.t === 'due' && o.card === V.keepDue)); return _write13(...ops); };
-boot();
+/* boot() steht jetzt am Ende von v15.js */
