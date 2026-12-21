@@ -155,3 +155,58 @@ viewHeute = function () {
     wait.map((l) => leadRow(l, 'wartet seit ' + fmtDT(clState(l).open.date), { noPhone: true, tag: 'in Arbeit', tagc: 'a' })).join(''));
   return h.includes('<div class="kpis">') ? insAfter(h, '<div class="kpis">', add) : add + h;
 };
+
+/* ---------- Aktion 2027: Leads markieren und gesammelt senden ----------
+ * Häkchen je Lead in „Aktion 2027“. Mit den Markierten:
+ *   🏷️ „Für Claude zum Versand markieren“: setzt das Trello-Etikett „Aktion 2027 senden“. Claude zeigt dir im Chat
+ *      („Markierte senden“) die Liste, sendet nach deinem Ja über Strato und nimmt das Etikett danach wieder ab.
+ *   ▶ „Markierte der Reihe nach“: wie „Mails der Reihe nach“, aber nur mit den Markierten, über dein Mailprogramm.
+ * Leads mit „Nicht kontaktieren“ lassen sich nicht markieren. */
+const SEL = { ids: new Set(), only: false };
+const SEND_LABEL = 'Aktion 2027 senden';
+const sendLabel = () => (A.S.labels || []).find((x) => (x.name || '').trim().toLowerCase() === SEND_LABEL.toLowerCase());
+const hasSend = (l) => { const lb = sendLabel(); return !!(lb && (l.card.idLabels || []).includes(lb.id)); };
+
+const _aktionLeads16 = aktionLeads;
+aktionLeads = function () { const r = _aktionLeads16(); return SEL.only ? r.filter((x) => SEL.ids.has(x.l.id)) : r; };
+const _akNext16 = akNext;
+akNext = function () { _akNext16(); if (!A.akRun) { SEL.only = false; } };
+
+const _viewAktion16 = viewAktion;
+viewAktion = function () {
+  let h = _viewAktion16();
+  for (const id of [...SEL.ids]) { const l = A.byId[id]; if (!l || clNoContact(l)) SEL.ids.delete(id); }
+  h = h.replace(/<div class="row lead ak-(\w+)" data-act="open" data-id="([^"]+)">/g, (m, st, id) => {
+    const l = A.byId[id]; const stop = l && clNoContact(l);
+    return `${m}<input type="checkbox" class="v16sel" data-act="akSel" data-id="${id}" ${SEL.ids.has(id) ? 'checked' : ''} ${stop ? 'disabled title="Nicht kontaktieren"' : 'title="Markieren"'}>${l && hasSend(l) ? '<span class="tag a v16q">🏷️ zum Versand</span>' : ''}`;
+  });
+  const n = SEL.ids.size, marked = A.leads.filter(hasSend).length;
+  const bar = `<div class="card v16bar"><div class="row-btns wrap"><b>${n} markiert</b>
+    <button class="btn sm o" data-act="akSelAll">Alle sichtbaren offenen markieren</button><button class="btn sm o" data-act="akSelNone" ${n ? '' : 'disabled'}>Auswahl leeren</button>
+    <button class="btn sm" data-act="akSelClaude" ${n ? '' : 'disabled'}>🏷️ Für Claude zum Versand markieren</button>
+    <button class="btn sm o" data-act="akSelSeries" ${n ? '' : 'disabled'}>▶ Markierte der Reihe nach (Mailprogramm)</button></div>
+    <p class="muted small">${marked ? `${marked} Leads tragen schon das Etikett „${SEND_LABEL}“ · <a href="#" data-act="akSelClear">Etikett bei allen entfernen</a> · ` : ''}Versand durch Claude: im Chat „Markierte senden“ schreiben. Claude zeigt dir die Liste und sendet erst nach deinem Ja.</p></div>`;
+  return h.includes('<section class="card list">') ? insAfter(h, '<section class="card list">', bar) : h + bar;
+};
+
+Object.assign(ACT, {
+  akSel(d, el) { if (el.checked) SEL.ids.add(d.id); else SEL.ids.delete(d.id); render(); },
+  akSelAll() { for (const x of aktionLeads()) if (x.st === 'offen' && x.l.email && !clNoContact(x.l)) SEL.ids.add(x.l.id); render(); },
+  akSelNone() { SEL.ids.clear(); render(); },
+  async akSelClaude() {
+    const lb = sendLabel(); if (!lb) return toast(`Etikett „${SEND_LABEL}“ fehlt im Board. Bitte in Trello anlegen.`, true);
+    const ls = [...SEL.ids].map((id) => A.byId[id]).filter((l) => l && l.email && !clNoContact(l) && !hasSend(l));
+    if (!ls.length) return toast('Keine neuen Leads mit Mailadresse in der Auswahl.', true);
+    await write(...ls.map((l) => ({ t: 'label', card: l.id, label: lb.id, on: true })));
+    SEL.ids.clear(); render();
+    toast(`${ls.length} Leads für den Versand markiert. Im Chat „Markierte senden“ schreiben.`);
+  },
+  async akSelClear() {
+    const lb = sendLabel(); if (!lb) return;
+    const ls = A.leads.filter(hasSend); if (!ls.length) return;
+    if (!confirm(`Etikett „${SEND_LABEL}“ bei ${ls.length} Leads entfernen?`)) return;
+    await write(...ls.map((l) => ({ t: 'label', card: l.id, label: lb.id, on: false })));
+    toast('Etikett entfernt');
+  },
+  akSelSeries() { if (!SEL.ids.size) return; SEL.only = true; V15.akCh = 'mail'; A.akRun = true; akNext(); },
+});

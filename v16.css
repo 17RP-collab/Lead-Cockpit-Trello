@@ -8,3 +8,5 @@
 .v16in{display:flex;gap:6px;align-items:flex-start}.v16in textarea{flex:1}
 .v16wv{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .v16draft details{margin:6px 0}.v16draft summary{cursor:pointer}
+.v16sel{width:20px;height:20px;margin:0 10px 0 0;flex:none;accent-color:var(--g,#3b5bfd);cursor:pointer}
+.v16bar{margin:0 0 10px}.v16bar b{margin-right:6px}.v16q{margin-left:6px}
