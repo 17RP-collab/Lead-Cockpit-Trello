@@ -19,10 +19,16 @@ const isBirth = (iso) => { const y = yearsOld(iso); return y >= 15 && y <= 115; 
 
 const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 const isDate = (s) => /^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(s) || /^\d{4}-\d{2}-\d{2}$/.test(s) || /^\d{1,2}\.\d{1,2}\.\d{2,4}$/.test(s);
-const isPhone = (s) => { const d = s.replace(/[\s\-\/()+]/g, ''); return /^\d{6,15}$/.test(d) && !/^\d{4,5}$/.test(d) && /^[\d\s\-\/()+]+$/.test(s); };
+const isPhone = (s) => /^[\d\s\-\/()+.]+$/.test(s) && /^\d{6,15}$/.test(s.replace(/\D/g, ''));
 const isZip = (s) => /^\d{4,5}(\s+\S.*)?$/.test(s) && s.replace(/\D/g, '').length <= 5;
 const isJob = (s) => /(\/in|\/r|rentner|beamt|angestellt|selbst|student|pension|arbeitnehmer|freiberuf)/i.test(s);
-const isPremium = (s) => /(unter|über|ueber)\s*\d|\d+\s*€?\s*(?:[-–]|bis)\s*\d+/i.test(s) && s.length < 25;
+/* Beitrag: „unter 450“, „450€ - 1000€“, „450 bis 1000“. Eine Nummer wie 0151-2323-232 ist kein Beitrag. */
+const isPremium = (s) => {
+  if (s.length >= 25) return false;
+  if (/(unter|über|ueber)\s*\d/i.test(s)) return true;
+  const m = /^\D*?([1-9][\d.]*)\s*(?:€|\?|euro)?\s*(?:-|–|bis)\s*([1-9][\d.]*)(?:,\d\d)?\s*(?:€|\?|euro)?\D*(?:\s{2,}\d{1,5})?$/i.exec(s); if (!m) return false;
+  const [a, b] = [m[1], m[2]].map((x) => +x.replace(/\./g, '')); return a < b && b <= 9999;
+};
 const isSince = (s) => /jahre?/i.test(s);
 
 function normDate(s, centuryCut) {
@@ -34,19 +40,44 @@ function normDate(s, centuryCut) {
   m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/); if (m) return s;
   return '';
 }
+/* Unsichtbare Zeichen (aus WhatsApp, Kontakten, PDF) entfernen, lange Striche und besondere Leerzeichen vereinheitlichen */
+const tidy = (s) => String(s || '').replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/[\u00a0\u2000-\u200a\u202f\u205f\u3000]/g, ' ').replace(/[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/g, '-');
 function normPhone(s) {
   if (!s) return '';
-  let d = String(s).replace(/[^\d+]/g, '');
+  let d = String(s).replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
   // +49 151, +49 0151, 0049151, 49151 und 490151 sind dieselbe Nummer: 0151
-  const m = d.match(/^(?:\+49|0049)0*(\d*)$/) || d.match(/^49(?=\d{9,}$)0*(\d+)$/);
+  const m = d.match(/^(?:\+49|0049)0*(\d*)$/) || d.match(/^49(?=\d{9,}$|[89]\d{7}$)0*(\d+)$/);
   if (m) d = m[1] ? '0' + m[1] : '';
   else if (d.startsWith('00')) d = '+' + d.slice(2); // Auslandsnummer
   else if (!d.startsWith('0') && !d.startsWith('+') && d.length >= 6) d = '0' + d;
-  return d;
+  return d.replace(/^049(1[5-7]\d{8,9})$/, '0$1'); // „+49 49151 …“: Vorwahl doppelt
+}
+/* Kann das eine Telefonnummer sein? Handy 015/016/017 mit 11 bis 12 Ziffern, Festnetz 02 bis 09. Mit 010 bis 014 beginnt in Deutschland keine Nummer. */
+const phoneOk = (n) => /^01[5-7]\d{8,9}$/.test(n) || /^0[2-9]\d{5,10}$/.test(n) || /^\+\d{7,15}$/.test(n);
+/* Hausnummer und PLZ („Hauptstr. 16 80801 München“) sind keine Telefonnummer */
+const ADDR_RX = /(^|[^\d+\s]\s*)([1-9]\d{0,3}\s?[a-zA-Z]?)\s+(\d{5})(?=\s+[A-ZÄÖÜ])/;
+/* Alle Telefonnummern aus einem Text, in der Reihenfolge wie sie dort stehen */
+function phonesIn(text) {
+  const t = tidy(text).replace(/\S+@\S+/g, ' | ').replace(/\d{4}-\d{2}-\d{2}(T[\d:.]*Z?)?|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b\d{1,2}\.\s?\d{1,2}[.\s]\s?(19|20)\d{2}\b|\b\d{1,2}\.\d{1,2}\.(\d{2}\b)?|\d{1,2}:\d{2}(:\d{2})?/g, ' | ').replace(new RegExp(ADDR_RX.source, 'g'), '$1 | ');
+  const out = [];
+  for (const m of t.matchAll(/[+(]?\d[\d ()\/.\-]{4,}\d/g)) {
+    const w = m[0].split(/\s+/);
+    for (let i = 0; i < w.length;) {
+      let end = 0, num = '';
+      if (/^[+(]?(0|49)/.test(w[i]) || w[i].replace(/\D/g, '').length >= 7) for (let j = i + 1; j <= Math.min(w.length, i + 7); j++) {
+        const n = normPhone(w.slice(i, j).join('')); if (!phoneOk(n)) continue;
+        end = j; num = n;
+        const a = w[j - 1].length, b = (w[j] || '').length; // weiter nur bei Zifferngruppen wie „0711 12 34 56“, nicht bei PLZ oder Beitrag dahinter
+        if (!((a <= 4 && b <= 4) || (n.length < 10 && a <= 5 && b <= 3) || n.length < 8)) break;
+      }
+      if (end) { if (!out.includes(num)) out.push(num); i = end; } else i++;
+    }
+  }
+  return out;
 }
 function premiumBand(s) {
   if (!s) return '';
-  const t = s.toLowerCase().replace(/€/g, '').replace(/\s+/g, ' ');
+  const t = s.toLowerCase().replace(/[€?]/g, '').replace(/\s+/g, ' ');
   if (/unter\s*450/.test(t)) return 'unter 450 €';
   if (/(über|ueber)\s*1000/.test(t)) return 'über 1000 €';
   if (/450\s*[-–]\s*1000|450 bis 1000/.test(t)) return '450 € bis 1000 €';
@@ -55,7 +86,7 @@ function premiumBand(s) {
 function bandValue(b) { return /über 1000/.test(b) ? 1100 : /450 € bis 1000/.test(b) ? 700 : /unter 450/.test(b) ? 380 : 0; }
 
 function parseTabbed(raw) {
-  const parts = raw.split('\t').map((x) => x.trim());
+  const parts = raw.split('\t').map((x) => x.trim().replace(/^(tel|telefon|mobil|handy|festnetz)\.?\s*:?\s*(?=[+(\d])/i, ''));
   const f = {};
   const names = [], late = [];
   const stamped = parts.some((p) => stampDate(p));
@@ -66,9 +97,10 @@ function parseTabbed(raw) {
     const st = stampDate(p); if (st) { if (!f.inDate) f.inDate = st; continue; }
     if (stamped && (WDAY_RX.test(p) || (i === 0 && ROWNO_RX.test(p)))) continue;
     if (/^\+?49$/.test(p)) continue; // leere Telefonspalte, nur Vorwahl
+    if (!f.phone && /^0\d{2,4}$/.test(p) && /^\d{4,8}$/.test(parts[i + 1] || '') && phoneOk(p + parts[i + 1])) { f.phone = p + parts[++i]; continue; } // Vorwahl in eigener Spalte
     const yn = /^(ja|nein)(?:\s+(.*))?$/i.exec(p); if (yn) { const n = (yn[2] || '').split(/\s{2,}/)[0]; if (!f.phone && isPhone(n)) f.phone = n; continue; }
     // E-Mail und Telefon im selben Feld
-    const em = p.match(/^(\S+@\S+)\s+([\d\s]{6,})$/); if (em) { if (!f.email) f.email = em[1]; if (!f.phone) f.phone = em[2]; continue; }
+    const em = p.match(/^(\S+@\S+)\s+([+(]?\d[\d\s\/().\-]{5,})$/); if (em) { if (!f.email) f.email = em[1]; if (!f.phone) f.phone = em[2]; continue; }
     const em2 = p.match(/^(\S.*?)\s+(\S+@\S+\.\S+)$/); // "12 name@x.de" oder "Muster name@x.de"
     if (em2) { if (!f.email) f.email = em2[2]; if (!seenJob && /[A-Za-zÄÖÜäöüß]{2}/.test(em2[1])) names.push(em2[1]); continue; }
     // Datum: am Anfang der Eingang, sonst der Geburtstag. Ein Datum ist nie Tarif oder Telefonnummer.
@@ -118,8 +150,24 @@ function parseFree(raw) {
   let s = ' ' + raw.replace(/\s+/g, ' ').trim() + ' ';
   const em = s.match(/\s(\S+@\S+\.\S+)\s/); if (em) { f.email = em[1]; s = s.replace(em[1], ' '); }
   const dt = s.match(/\s(\d{4}-\d{2}-\d{2})\s/); if (dt) { f.inDate = dt[1]; s = s.replace(dt[1], ' '); }
-  const ph = s.match(/\s(\+?\d[\d \/-]{5,}\d)\s/); if (ph) { f.phone = ph[1]; s = s.replace(ph[1], ' '); }
-  const words = s.trim().split(' ').filter((w) => w && !/^(tel|telefon|mobil|handy)[.:]*$/i.test(w));
+  const ad = s.match(ADDR_RX); if (ad) { f.zip = ad[3]; s = s.replace(ADDR_RX, '$1 | '); } // Hausnummer und PLZ zuerst weg, sonst gelten sie als Telefonnummer
+  const nums = phonesIn(s);
+  if (nums.length) { f.phone = nums[0]; if (nums[1]) f.phone2 = nums[1]; }
+  else { const ph = (s.match(/(?<=\s)\+?\d[\d \/-]{5,}\d(?=\s)/g) || []).find((x) => !isDate(x) && !/\s-\s/.test(x)); if (ph) { f.phone = ph; s = s.replace(ph, ' '); } }
+  const words = s.trim().split(' ').filter((w) => w && !/^(tel|telefon|mobil|handy)[.:]*$/i.test(w) && !(nums.length && /^[+(]?\d[\d()\/.\-]{5,}$/.test(w)));
+  // Anschrift: Straße und alles danach gehört nicht zum Namen
+  const bar = words.indexOf('|'); let person = null;
+  if (bar >= 0) {
+    const ST = '(str|stra(ss|ß)e|weg|platz|allee|gasse|ring|damm|ufer)\\.?$', all = words.slice(0, bar), h = all.findIndex((w) => /^(herr|frau)$/i.test(w));
+    person = all.slice(h + 1);
+    const st = person.findIndex((w, i) => i > 0 && new RegExp(ST, 'i').test(w)), cut = person.findIndex((w, i) => i > 1 && /^(in|im|am|an|auf|zum|zur|ledig|verheiratet|geschieden|verwitwet|selbst.*)$/i.test(w));
+    if (cut > 0) person.length = cut;
+    else if (st > 0) person.length = new RegExp('^' + ST, 'i').test(person[st]) && st > 2 ? st - 1 : st; // „Breite Str.“ sind zwei Wörter
+    else if (h >= 0) person.length = Math.min(person.length, 2); // „Herr Vorname Nachname Ortsteil 12“
+    person = person.filter((w) => /[A-Za-zÄÖÜäöüß]/.test(w) && !/\d/.test(w)).slice(0, /^(dr|prof)/i.test(person[0] || '') ? 4 : 3);
+    if (h < 0 && person.length < 2) person = null;
+    words.splice(bar, 1);
+  }
   // Gesellschaft: längster bekannter Name am Ende oder irgendwo
   for (let n = 3; n >= 1 && !f.insurer; n--) for (let k = 0; k + n <= words.length; k++) {
     const cand = words.slice(k, k + n).join(' ');
@@ -134,6 +182,7 @@ function parseFree(raw) {
   f.first = nameWords.length > 1 ? nameWords[0] : '';
   f.last = nameWords.length > 1 ? nameWords.slice(1).join(' ') : nameWords[0] || '';
   if (fr) { f.title = fr[1]; f.first = ''; f.last = fr[2]; }
+  if (person && person.length) { f.first = person.length > 1 ? person[0] : ''; f.last = person.slice(person.length > 1 ? 1 : 0).join(' '); } // mit Anschrift: Name steht direkt vor der Straße
   return f;
 }
 /* Zeile ohne Tabs (Tabs beim Kopieren verloren), z. B. "7/29/24 Privat versichert Muster, Max m@x.de 12345678 Rentner/in 12/6/50 Generali 450 - 1000 1550 über 30 Jahre" */
@@ -165,6 +214,9 @@ function parseRow(raw) {
   const nums = []; for (const t of (jobI >= 0 ? rest.slice(0, jobI) : rest)) { if (/^[+\d][\d\/\-()]*$/.test(t)) nums.push(t); else if (nums.length) break; }
   if (nums.length > 1 && /^\d{5}$/.test(nums[nums.length - 1])) f.zip = nums.pop();
   if (nums.length === 1 && /^\d{5}$/.test(nums[0])) f.zip = nums.pop();
+  const long = () => normPhone(nums.join('')).length > 12;
+  if (nums.length > 1 && !f.zip && /^\d{4}$/.test(nums[nums.length - 1]) && long() && normPhone(nums.slice(0, -1).join('')).length >= 9) f.zip = '0' + nums.pop(); // PLZ ohne führende Null
+  if (nums.length > 1 && long()) { const two = phonesIn(nums.join(' ')); if (two.length) { nums.length = 0; f.phone = two[0]; if (two[1]) f.phone2 = two[1]; } }
   if (nums.length) f.phone = nums.join(' ');
   const after = jobI >= 0 ? rest.slice(jobI + 1) : rest;
   const bd = after.find((t) => DATE_TOK.test(t) || /^\d{4}-\d{2}-\d{2}T?$/.test(t)); if (bd) f.birth = normDate(bd.replace(/T$/, ''), 26);
@@ -217,6 +269,7 @@ function nameFromEmail(email) {
 function cap(s) { return s && s === s.toLowerCase() ? s.replace(/(^|[\s\-])\S/g, (x) => x.toUpperCase()) : s; }
 
 const parseTitle = (raw) => {
+  raw = tidy(raw);
   if (raw.includes('\t')) return parseTabbed(raw);
   // Zeitstempel ohne Tabs: erst herausnehmen, damit er nicht als Name gelesen wird
   let inDate = '', t = raw;
@@ -238,6 +291,7 @@ function repairDesc(f, desc) {
   if (/^(ja|nein)$/i.test(f.insurer || '')) f.insurer = o.insurer || '';
   if (cleanName([f.first, f.last].filter(Boolean).join(' ')) !== [f.first, f.last].filter(Boolean).join(' ')) { f.first = o.first || ''; f.last = o.last || ''; if (o.inDate) f.inDate = o.inDate; }
   if (/^(00|\+1)/.test(f.phone || '') && o.phone) f.phone = o.phone;
+  const ad = m && f.phone && tidy(m[1]).match(ADDR_RX); if (ad && normPhone(ad[2] + ad[3]) === normPhone(f.phone)) f.phone = o.phone || ''; // früher Hausnummer und PLZ als Nummer gespeichert
   return f;
 }
 
@@ -260,7 +314,14 @@ function parseCard(card) {
   const guess = nameFromEmail(f.email);
   if (!f.first && !f.last) { f.first = guess.first; f.last = guess.last; }
   f.first = cap(f.first || ''); f.last = cap(f.last || '');
-  f.phone = normPhone(f.phone); f.phone2 = normPhone(f.phone2);
+  f.phone = normPhone(tidy(f.phone)); f.phone2 = normPhone(tidy(f.phone2));
+  // Unmögliche Nummer (z. B. Hausnummer und PLZ): die echte aus Titel, Original-Titel und Beschreibung nehmen
+  if (!phoneOk(f.phone)) {
+    const orig = (String(card.desc || '').match(/Original-Titel: (.*)/) || [])[1], ot = orig ? normPhone(parseTitle(orig.replace(/ \| /g, '\t').replace(/ \|$/, '')).phone) : '';
+    const all = [ot, f.phone2, ...phonesIn(String(card.name).replace(/\t/g, ' | ')), ...phonesIn(card.desc)].filter((n) => phoneOk(n));
+    if (all[0]) f.phone = all[0];
+  }
+  if (f.phone2 === f.phone) f.phone2 = '';
   f.premium = premiumBand(f.premium || '');
   if (f.insurer && /^axa$/i.test(f.insurer)) f.insurer = 'AXA';
   if (/^m(ü|ue)nch(e)?ner verein$/i.test(f.insurer || '')) f.insurer = 'Münchener Verein';
@@ -283,4 +344,4 @@ function cleanedCard(card, lead) {
   const desc = rows.join('\n') + `\n\n${MARK}\nOriginal-Titel: ${card.name.replace(/\t/g, ' | ')}` + (old ? `\n\n${old}` : '');
   return { name: title, desc };
 }
-if (typeof module !== 'undefined') module.exports = { parseCard, cleanedCard, normPhone, premiumBand, parseTabbed, parseFree, parseRow, parseDesc, nameFromEmail, cleanName };
+if (typeof module !== 'undefined') module.exports = { parseCard, cleanedCard, normPhone, premiumBand, phoneOk, phonesIn, tidy, isPremium, parseTabbed, parseFree, parseRow, parseDesc, nameFromEmail, cleanName };

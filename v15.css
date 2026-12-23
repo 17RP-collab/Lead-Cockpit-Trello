@@ -23,3 +23,32 @@ html.qc .cols.call .qn,html.qc .cols.call .hints,html.qc .tools,html.qc .moodrow
 html.qc .bigphone .btn{font-size:20px;padding:14px 18px}
 @media (max-width:700px){.v15nav{font-size:13px}.v15cat input{max-width:none;margin-left:0}.head .row-btns{flex-wrap:wrap}
 .row.lead[class*="ak-"]{flex-wrap:wrap}.row.lead[class*="ak-"] .t{flex:1 1 55%;min-width:0}.row.lead[class*="ak-"] .acts{width:100%;justify-content:flex-end;display:flex;gap:6px}}
+
+/* ---------- Version 1.5.2: scharfe Symbole, mehr Abstand, Nummern-Leiste ---------- */
+.ico{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;overflow:visible}
+.btn.o .ico,.chip .ico,.ib .ico{color:var(--p)}.chip.on .ico,.btn.on .ico,.ib.pr .ico{color:inherit}
+.btn.o .ico.ig,.chip .ico.ig{color:var(--g)}.btn.o .ico.ir,.chip .ico.ir{color:var(--r)}.btn.o .ico.ia,.chip .ico.ia{color:var(--a)}
+.btn{gap:8px}.chip .ico{margin-right:5px}.lnk .ico{margin:0 3px}.tab .ico{margin-right:6px}.ib .ico{width:18px;height:18px}.ic .ico{width:21px;height:21px;color:var(--muted)}.ib.dladd{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:46px}.ib.dladd .ico{width:15px;height:15px}
+.bottom a span .ico{width:23px;height:23px}
+/* Nummer immer oben, ein Klick kopiert */
+.numbar{position:sticky;top:-15px;z-index:6;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--bg);margin:0 -22px 12px;padding:10px 22px;border-bottom:1px solid var(--line)}
+.numbar .btn{height:46px;margin:0;padding:0 16px;font-size:15px}.numcopy b{font-variant-numeric:tabular-nums;letter-spacing:.02em;font-size:18px}.numcopy.o b{font-size:16px}.numcopy small{font-weight:600;font-size:12px;opacity:.85}.numcopy .cp{display:inline-flex}
+.numcopy.done{background:var(--g);border-color:var(--g);color:#fff}.numcopy.done .ico{color:#fff}
+.telcopy{font-size:14px;font-weight:600;padding:0}
+/* Knöpfe: gleiche Höhe, gleichmäßiger Abstand */
+#sheet.open .sheet{padding-top:14px}.sh-head{margin-bottom:8px}.sh-acts{gap:10px;margin-bottom:16px}.sh-acts .btn{min-height:42px}.sheet>.banner{margin-bottom:12px;line-height:1.6}.sheet .banner .lnk{font-size:14px;padding:2px 0}
+.phone{gap:10px}.btn.webex{margin-left:0}.bigphone{gap:10px}.acts{gap:8px}.res{gap:8px}.res .btn.sm{min-height:36px;padding:6px 12px}.qn,.moodrow,.tabs2,.v15st,.v15cat,.v15tags{gap:8px}.chip{padding:5px 12px}
+.sh-grid>div{padding:8px 18px 18px}.sh-grid h4{margin:20px 0 8px}.row-btns{gap:10px}
+/* Kopfzeile am PC: nichts abgeschnitten */
+.brand b,.status{white-space:nowrap}.tabs{gap:4px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+@media (min-width:901px) and (max-width:1560px){.brand b{display:none}.tab .ico{display:none}}
+@media (min-width:901px) and (max-width:1180px){.tab{padding:7px 8px;font-size:13px}button.search span,button.search kbd{display:none}}
+/* Fenster ohne Verschiebung um halbe Bildpunkte: Schrift bleibt scharf */
+@media (min-width:901px){#dlg.open{display:grid;place-items:center}.modal{position:relative;left:auto;top:auto;transform:none}#dlg.search.open{place-items:start center}#dlg.search .modal{top:auto;margin-top:12vh;transform:none}}
+/* Auf normalen Bildschirmen (nicht Retina) macht die dünne Glättung die Schrift blass */
+@media (max-resolution:1.4dppx){body{-webkit-font-smoothing:auto}}
+.obinfo{margin:8px 4px}
+#updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(82px + var(--safe-b));z-index:70;background:var(--text);color:var(--card);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:14px;font-weight:600;max-width:94vw}
+@media (min-width:900px){#updBar{bottom:24px}}
+@media (max-width:900px){.numbar{margin:0 -12px 12px;padding:10px 12px}.numbar .numcopy.big{flex:1 1 auto}.sh-acts{gap:8px}}
+.cols{margin-bottom:16px}.cols>div.dlextra{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;grid-column:1/-1;margin:0}

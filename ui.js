@@ -307,6 +307,6 @@ async function boot() {
   $('#status').addEventListener('click', () => sync());
   $('#searchBtn').addEventListener('click', searchDialog);
   if (Trello.token) { await loadCache(); render(); sync(); } else render();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 // Start: siehe v11.js (boot() wird dort aufgerufen, nachdem alle Erweiterungen geladen sind)

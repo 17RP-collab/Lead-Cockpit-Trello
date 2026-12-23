@@ -34,6 +34,17 @@ const Trello = {
   cards(id) { return this.req('GET', `/boards/${id}/cards/open`, { fields: 'name,desc,idList,due,dueComplete,labels,idLabels,dateLastActivity,shortUrl,pos', checklists: 'all', attachments: 'true', attachment_fields: 'name,url,date,mimeType' }); },
   /* Nur lesen: Karten und Listen eines anderen Boards für die Suche */
   async searchBoard(id) { const [b, cards] = await Promise.all([this.req('GET', `/boards/${id}`, { fields: 'name,shortLink', lists: 'open', list_fields: 'name' }), this.req('GET', `/boards/${id}/cards/open`, { fields: 'name,desc,idList,shortUrl' })]); return { lists: b.lists || [], cards }; },
+  /* Nur lesen: Kommentare eines anderen Boards, für Rückrufnummern in Notizen. since: nur neuere */
+  async searchComments(id, since) {
+    const out = []; let before;
+    for (let page = 0; page < 15; page++) {
+      const a = await this.req('GET', `/boards/${id}/actions`, { filter: 'commentCard', limit: 1000, before, since, fields: 'date,data', memberCreator: 'false', member: 'false' });
+      for (const x of a) if (x.data && x.data.card && x.data.text) out.push({ id: x.id, c: x.data.card.id, t: x.data.text, d: x.date });
+      if (a.length < 1000) break;
+      before = a[a.length - 1].id;
+    }
+    return out;
+  },
   async actions(id, since) {
     // Kommentare, Listenwechsel und Anlage aller Karten, seitenweise (Trello liefert max. 1000 je Abruf)
     const out = []; let before;

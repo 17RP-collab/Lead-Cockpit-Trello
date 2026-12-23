@@ -1,5 +1,5 @@
 LEAD-COCKPIT FÜR TRELLO · Anleitung
-Version 1.5.1 · für iPhone, Android und Mac
+Version 1.5.2 · für iPhone, Android und Mac
 
 Die App liest und schreibt direkt in dein Trello-Board (du wählst es beim ersten Start).
 Es gibt keinen eigenen Server. Deine Lead-Daten liegen nur in Trello und auf deinen Geräten.
@@ -285,11 +285,40 @@ Alles ist unter Einstellungen > „🧩 Funktionen ein und aus“ einzeln abscha
   Andere Zuordnung: Einstellungen > Listen.
 
 
-10. UPDATE AUF 1.5.1 HOCHLADEN
+10. NEU IN 1.5.2
+
+📞 Telefonnummern
+  Hausnummer und Postleitzahl werden nicht mehr als Telefonnummer gelesen. Die App nimmt die
+  echte Nummer aus dem Kartentitel, sonst aus der Beschreibung der Karte.
+  Nummern mit Strichen (0151-2323-232), Punkten, langen Strichen und kopierte Nummern aus
+  WhatsApp oder Kontakten werden erkannt. Stehen zwei Nummern in der Karte, zeigt die App beide.
+  Nummer oben in der Lead-Akte: ein Klick kopiert sie, die Leiste bleibt beim Scrollen stehen.
+  „Nummer bitte prüfen“ heißt: zu kurz, zu lang oder keine gültige Vorwahl. Richtigstellen:
+  Kundendaten > bearbeiten.
+
+🔎 Suche
+  Alle Boards werden beim Start im Hintergrund geladen, Treffer erscheinen Board für Board.
+  Auch Notizen (Kommentare) aus den anderen Boards werden durchsucht. Beim ersten Mal dauert
+  das etwas länger, danach lädt die App nur Neues. Archivierte Karten sind nicht dabei.
+  Unter den Treffern steht, wie viele Boards durchsucht wurden und von wann der Stand ist.
+  Fehlt dort ein Board, bist du auf dem Gerät mit einem anderen Trello-Konto verbunden.
+  In „Alle Leads“ zeigt die Suche auch Treffer, die dein Filter sonst versteckt, und Karten aus
+  ausgeblendeten Listen.
+
+✨ Darstellung
+  Scharfe Symbole statt Emojis auf den Knöpfen, mehr Abstand, gleiche Höhen, Kopfzeile am PC
+  ohne abgeschnittene Reiter. Abschalten: Einstellungen > Funktionen ein und aus.
+
+🔄 Neue Versionen
+  Ab 1.5.2 merkt die App selbst, wenn du eine neue Version hochgeladen hast, und lädt sie,
+  sobald du gerade nichts tippst und nicht telefonierst. Sonst erscheint „Jetzt laden“.
+
+
+11. UPDATE AUF 1.5.2 HOCHLADEN
 
   GitHub > dein Repository > „Add file“ > „Upload files“ > ALLE Dateien aus dem Zip-Ordner
   „lead-cockpit-trello“ (auch den Ordner icons) hineinziehen > „Commit changes“.
-  Neue Datei in 1.5.1: suche.js. Geändert: index.html, sw.js, app.js, app.css, parse.js, model.js,
-  templates.js, trello.js, views.js, ui.js, v11.js, v12.js, ANLEITUNG.txt.
-  Nach 1 bis 2 Minuten die App öffnen. Oben in den Einstellungen steht dann „Version 1.5.1“.
-  Steht dort noch die alte Version: App ganz schließen und neu öffnen (manchmal zweimal).
+  Neue Datei in 1.5.2: v152.js. Wichtig: index.html muss mit hoch. Geändert: index.html, sw.js, app.js, parse.js, trello.js, suche.js,
+  views.js, ui.js, v15.css, ANLEITUNG.txt.
+  Etwa 10 Minuten warten, dann die App auf PC und Handy ganz schließen und neu öffnen (dieses eine
+  Mal noch von Hand). In den Einstellungen steht dann „Version 1.5.2“.

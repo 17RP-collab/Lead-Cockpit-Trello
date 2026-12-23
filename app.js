@@ -1,6 +1,6 @@
 /* Lead-Cockpit · App-Zustand, Einstellungen, Laden und Schreiben */
 'use strict';
-const VERSION = '1.5.1';
+const VERSION = '1.5.2';
 const DEFAULTS = {
   name: '', signature: '', phone: '', bookingLink: '', boardId: '', googleClientId: '', calendarId: 'primary',
   goalCallsDay: 30, goalTermineWeek: 5, workStart: '09:00', workEnd: '18:00', slotMin: 30, terminLen: 60, feierabend: '18:00',

@@ -129,8 +129,10 @@ function filtered() {
   return r.sort(s);
 }
 function opts(arr, cur, all) { return `<option value="">${all}</option>` + arr.map(([v, n]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(n)}</option>`).join(''); }
+const obLeads = () => { if (route() === 'leads') render(); };
 function viewLeads() {
-  const f = A.f, r = filtered();
+  const f = A.f, r = filtered(), q = f.q.trim();
+  const outside = q.length >= 2 ? A.leads.filter((l) => !r.includes(l) && leadHit(l, q)) : []; // Filter dürfen keinen Suchtreffer verstecken
   const ins = [...new Set(A.leads.map((l) => l.insurer).filter(Boolean))].sort().map((x) => [x, x]);
   const prem = [...new Set(A.leads.map((l) => l.premium).filter(Boolean))].map((x) => [x, x]);
   return `<div class="head"><div><h1>Alle Leads</h1><p class="sub">${r.length} von ${A.leads.length}</p></div><button class="btn o" data-act="csv">⬇️ CSV</button></div>
@@ -147,7 +149,8 @@ function viewLeads() {
   </div>
   <section class="card list">${r.slice(0, f.limit).map((l) => leadRow(l, `${l.listName} · ${l.attempts} Anrufe · ${whyText(l)}`, { tag: String(l.score) })).join('') || '<p class="muted">Keine Leads gefunden.</p>'}
   ${r.length > f.limit ? `<button class="btn o wide" data-act="more">Weitere ${Math.min(100, r.length - f.limit)} anzeigen</button>` : ''}</section>
-  ${f.q.trim().length >= 2 ? `<section class="card list" id="fqOther">${otherBoardsHtml(f.q, render) || '<p class="muted">In deinen anderen Boards nichts gefunden.</p>'}</section>` : ''}`;
+  ${outside.length ? `<section class="card list" id="fqOut"><h4>Weitere Treffer außerhalb deiner Filter (${outside.length})</h4>${outside.slice(0, 20).map((l) => leadRow(l, l.listName)).join('')}</section>` : ''}
+  ${f.q.trim().length >= 2 ? `<section class="card list" id="fqOther">${otherBoardsHtml(f.q, obLeads) || '<p class="muted">In deinen anderen Boards nichts gefunden.</p>'}</section>` : ''}`;
 }
 
 /* ---------- Lead-Akte ---------- */
@@ -159,7 +162,8 @@ function openLead(id) {
 function renderLead() {
   const l = A.byId[A.lead]; const el = $('#sheet');
   if (!l) { el.innerHTML = ''; el.className = ''; return; }
-  const rows = [['Telefon 2', l.phone2], ['E-Mail', l.email && `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>`], ['Gesellschaft', l.insurer], ['Tarif', l.tariff], ['Beitrag', l.premium], ['Selbstbehalt', l.deductible && l.deductible + ' €'], ['Beruf', l.job], ['Geburtstag', l.birth && `${fmtD(new Date(l.birth))} (${l.age})`], ['Alter', !l.birth && l.age ? l.age : ''], ['PLZ', l.zip], ['Versichert seit', l.since], ['Eingang', fmtD(l.inDate)], ['Liste', l.listName]].filter(([, v]) => v);
+  const tel = (n) => n && `<button class="lnk telcopy" data-act="copy" data-v="${esc(n)}" title="Klick kopiert die Nummer">${esc(n)} 📋</button>`;
+  const rows = [['Telefon', tel(l.phone)], ['Telefon 2', tel(l.phone2)], ['E-Mail', l.email && `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>`], ['Gesellschaft', l.insurer], ['Tarif', l.tariff], ['Beitrag', l.premium], ['Selbstbehalt', l.deductible && l.deductible + ' €'], ['Beruf', l.job], ['Geburtstag', l.birth && `${fmtD(new Date(l.birth))} (${l.age})`], ['Alter', !l.birth && l.age ? l.age : ''], ['PLZ', l.zip], ['Versichert seit', l.since], ['Eingang', fmtD(l.inDate)], ['Liste', l.listName]].filter(([, v]) => v);
   const cl = (l.checklists || []).find((c) => /abschluss/i.test(c.name)) || (l.checklists || [])[0];
   el.className = 'open';
   el.innerHTML = `<div class="sheet-bg" data-act="closeLead"></div><div class="sheet">
@@ -179,7 +183,7 @@ function renderLead() {
         <h4>Anruf eintragen</h4>
         <div class="res">${RESULTS.map((r) => `<button class="btn o sm" data-act="result" data-id="${l.id}" data-r="${r}">${resIcon(r)} ${r}</button>`).join('')}</div>
         <h4>Kundendaten <button class="lnk" data-act="editLead" data-id="${l.id}">bearbeiten</button></h4>
-        <table class="kv">${rows.map(([k, v]) => `<tr><td>${k}</td><td>${k === 'E-Mail' ? v : esc(v)}</td></tr>`).join('')}</table>
+        <table class="kv">${rows.map(([k, v]) => `<tr><td>${k}</td><td>${/^(E-Mail|Telefon)/.test(k) ? v : esc(v)}</td></tr>`).join('')}</table>
         <h4>Abschluss-Checkliste</h4>
         ${cl ? `<div class="checks">${(cl.checkItems || []).sort((a, b) => a.pos - b.pos).map((it) => `<label><input type="checkbox" data-act="check" data-id="${l.id}" data-item="${it.id}" ${it.state === 'complete' ? 'checked' : ''}> ${esc(it.name)}</label>`).join('')}</div>` : `<button class="btn o sm" data-act="mkCheck" data-id="${l.id}">+ Checkliste anlegen</button>`}
         <h4>Dokumente</h4>
