@@ -50,9 +50,11 @@ function leadRow(l, why, opt = {}) {
 const card = (title, body, extra = '') => `<section class="card"><h3>${title}${extra}</h3>${body}</section>`;
 const kpi = (label, val, sub, cls = '') => `<div class="k ${cls}"><small>${label}</small><b>${val}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
 const bar = (v, max) => `<div class="bar"><i style="width:${Math.min(100, max ? (v / max) * 100 : 0)}%"></i></div>`;
+const isWon = (l) => ['bezahlt', 'optimiert'].includes(l.stage);
 function whyText(l) {
   if (l.overdue) return 'überfällig seit ' + fmtD(l.due, { day: '2-digit', month: '2-digit' });
   if (l.dueToday) return (l.stage === 'termin' ? 'Termin ' : 'fällig ') + fmtT(l.due);
+  if (isWon(l)) return 'Kunde';
   if (!l.attempts) return A.newIds && A.newIds.includes(l.id) ? 'neu in Trello' : 'noch nie angerufen';
   if (l.reached) return 'erreicht ' + rel(l.reached);
   return `${l.attempts}× versucht, zuletzt ${rel(l.lastCall)}`;
@@ -73,7 +75,8 @@ function viewHeute() {
   const q = callQueue().filter((l) => !l.dueToday).slice(0, 12);
   const nf = A.leads.filter((l) => l.nf && l.nf.dueNow && l.nf.kind !== 'call').sort((a, b) => a.nf.at - b.nf.at).slice(0, 8);
   const bd = upcomingBirthdays(A.leads, 7);
-  const fresh = A.leads.filter((l) => now - l.created < 3 * DAY).sort((a, b) => b.created - a.created).slice(0, 6);
+  const newN = (A.newIds || []).filter((id) => A.byId[id] && !closedStage(A.byId[id])).length;
+  const fresh = A.leads.filter((l) => now - l.created < 3 * DAY && !closedStage(l)).sort((a, b) => b.created - a.created).slice(0, 6);
   const [fh, fm] = A.settings.feierabend.split(':').map(Number);
   const openDue = due.filter((l) => l.stage !== 'termin');
   const feier = now.getHours() * 60 + now.getMinutes() >= fh * 60 + fm && openDue.length;
@@ -82,7 +85,7 @@ function viewHeute() {
   return `<div class="head"><div><h1>${hi}${meName() ? ', ' + esc(meName().split(' ')[0]) : ''}</h1><p class="sub">${fmtD(now, { weekday: 'long', day: '2-digit', month: 'long' })} · ${A.leads.length} Leads aus Trello</p></div>
     <a class="btn big" href="#/anruf">📞 Anruf-Modus starten</a></div>
   ${feier ? `<div class="banner warn">🌙 Feierabend: ${openDue.length} Wiedervorlagen von heute sind noch offen. <button class="btn sm" data-act="shiftDue">Alle auf morgen schieben</button></div>` : ''}
-  ${A.newIds && A.newIds.length ? `<div class="banner">🆕 ${A.newIds.length} neue Leads in Trello seit dem letzten Abgleich.</div>` : ''}
+  ${newN ? `<div class="banner">🆕 ${newN} neue Leads in Trello seit dem letzten Abgleich.</div>` : ''}
   <div class="kpis">
     ${kpi('Anrufe heute', `${callsTodayLocal} / ${A.settings.goalCallsDay}`, bar(callsTodayLocal, A.settings.goalCallsDay))}
     ${kpi('Termine diese Woche', `${termWeek} / ${A.settings.goalTermineWeek}`, bar(termWeek, A.settings.goalTermineWeek))}
@@ -119,9 +122,9 @@ function bestTimeHtml() {
 
 /* ---------- Leads ---------- */
 function filtered() {
-  const f = A.f, q = f.q.trim().toLowerCase(), qd = q.replace(/\D/g, '');
-  let r = A.leads.filter((l) => (!f.list || l.list === f.list) && (!f.stage || l.stage === f.stage) && (!f.ins || l.insurer === f.ins) && (!f.prem || l.premium === f.prem) && (!f.amp || l.ampel.c === f.amp) && (!f.never || !l.attempts) && (!f.hot || l.hot)
-    && (!q || l.name.toLowerCase().includes(q) || (l.email || '').toLowerCase().includes(q) || (qd.length >= 4 && (l.phone || '').includes(qd)) || (l.insurer || '').toLowerCase().includes(q)));
+  const f = A.f, q = f.q.trim().toLowerCase();
+  let r = A.leads.filter((l) => (!f.list || l.list === f.list) && (!f.stage || l.stage === f.stage) && (!f.ins || l.insurer === f.ins) && (!f.prem || l.premium === f.prem) && (!f.amp || l.ampel.c === f.amp) && (!f.never || (!l.attempts && !isWon(l))) && (!f.hot || l.hot)
+    && (!q || leadHit(l, q)));
   const s = { score: (a, b) => b.score - a.score, attemptsAsc: (a, b) => a.attempts - b.attempts || b.score - a.score, attemptsDesc: (a, b) => b.attempts - a.attempts, new: (a, b) => b.inDate - a.inDate, activity: (a, b) => b.lastActivity - a.lastActivity, name: (a, b) => a.name.localeCompare(b.name, 'de'), premium: (a, b) => b.premiumValue - a.premiumValue }[f.sort];
   return r.sort(s);
 }
@@ -143,7 +146,8 @@ function viewLeads() {
     <select data-f="sort">${[['score', 'Sortierung: Score'], ['attemptsAsc', 'Wenigste Anrufversuche'], ['attemptsDesc', 'Meiste Anrufversuche'], ['new', 'Neueste zuerst'], ['activity', 'Letzte Aktivität'], ['premium', 'Höchster Beitrag'], ['name', 'Name A bis Z']].map(([v, n]) => `<option value="${v}"${f.sort === v ? ' selected' : ''}>${n}</option>`).join('')}</select>
   </div>
   <section class="card list">${r.slice(0, f.limit).map((l) => leadRow(l, `${l.listName} · ${l.attempts} Anrufe · ${whyText(l)}`, { tag: String(l.score) })).join('') || '<p class="muted">Keine Leads gefunden.</p>'}
-  ${r.length > f.limit ? `<button class="btn o wide" data-act="more">Weitere ${Math.min(100, r.length - f.limit)} anzeigen</button>` : ''}</section>`;
+  ${r.length > f.limit ? `<button class="btn o wide" data-act="more">Weitere ${Math.min(100, r.length - f.limit)} anzeigen</button>` : ''}</section>
+  ${f.q.trim().length >= 2 ? `<section class="card list" id="fqOther">${otherBoardsHtml(f.q, render) || '<p class="muted">In deinen anderen Boards nichts gefunden.</p>'}</section>` : ''}`;
 }
 
 /* ---------- Lead-Akte ---------- */

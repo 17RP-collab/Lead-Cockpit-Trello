@@ -439,22 +439,24 @@ const CMDS = [
 const _searchDialog12 = searchDialog;
 searchDialog = function () {
   if (!on('palette')) return _searchDialog12();
-  dialog(`<input id="sq" type="search" placeholder="Befehl, Name, Teil der Nummer oder Text aus Notizen …" autocomplete="off"><div id="sres" class="list"></div><p class="muted">Enter öffnet den ersten Treffer. Esc schließt.</p>`, 'search');
+  dialog(`<input id="sq" type="search" placeholder="Name, Nummer, E-Mail, Notiz …" autocomplete="off"><div id="sres" class="list"></div><p class="muted">Enter öffnet den ersten Treffer. Esc schließt.</p>`, 'search');
   const run = () => {
-    const q = $('#sq').value.trim().toLowerCase(), qd = q.replace(/\D/g, ''); const out = [];
+    if (!$('#sq')) return;
+    const q = $('#sq').value.trim().toLowerCase(), pq = phoneQuery(q); const out = [];
     const cm = CMDS.filter(([n]) => !q || n.toLowerCase().includes(q)).slice(0, q ? 6 : 8);
     out.push(...cm.map(([n], i) => `<div class="row cmd" data-act="cmdRun" data-i="${CMDS.findIndex((c) => c[0] === n)}"><div class="t"><b>${esc(n)}</b></div></div>`));
     if (q.length >= 2) {
-      const r = A.leads.filter((l) => l.name.toLowerCase().includes(q) || (l.email || '').toLowerCase().includes(q) || (qd.length >= 3 && ((l.phone || '') + ' ' + (l.phone2 || '')).replace(/\D/g, '').includes(qd)) || (l.insurer || '').toLowerCase().includes(q)).slice(0, 12);
+      const r = A.leads.filter((l) => leadHit(l, q)).slice(0, 12);
       out.push(...r.map((l) => leadRow(l, l.listName, { noDl: true })));
       if (q.length >= 3) {
         const hits = [];
-        for (const l of A.leads) { for (const c of l.comments) if (c.text.toLowerCase().includes(q)) { hits.push({ l, t: c.text, d: c.date }); break; } if (hits.length >= 8) break; }
-        for (const [id, arr] of Object.entries(LOC.notes)) { if (hits.length >= 10) break; const n = arr.find((x) => x.t.toLowerCase().includes(q)); if (n && A.byId[id]) hits.push({ l: A.byId[id], t: '🔒 ' + n.t, d: new Date(n.d) }); }
+        for (const l of A.leads) { for (const c of l.comments) if (c.text.toLowerCase().includes(q) || textHit(c.text, pq)) { hits.push({ l, t: c.text, d: c.date }); break; } if (hits.length >= 8) break; }
+        for (const [id, arr] of Object.entries(LOC.notes)) { if (hits.length >= 10) break; const n = arr.find((x) => x.t.toLowerCase().includes(q) || textHit(x.t, pq)); if (n && A.byId[id]) hits.push({ l: A.byId[id], t: '🔒 ' + n.t, d: new Date(n.d) }); }
         if (hits.length) out.push('<h4>🗒 In Notizen</h4>' + hits.map((x) => leadRow(x.l, `${fmtD(x.d)}: ${x.t.replace(/\n/g, ' ').slice(0, 90)}`, { noDl: true, noPhone: true })).join(''));
       }
+      out.push(otherBoardsHtml(q, run));
     }
-    $('#sres').innerHTML = out.join('') || '<p class="muted">Nichts gefunden.</p>';
+    $('#sres').innerHTML = out.filter(Boolean).join('') || '<p class="muted">Nichts gefunden.</p>';
   };
   $('#sq').addEventListener('input', run);
   $('#sq').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const f = $('#sres [data-act]'); if (f) f.click(); } });

@@ -32,6 +32,8 @@ const Trello = {
   boards() { return this.req('GET', '/members/me/boards', { filter: 'open', fields: 'name,shortLink,url' }); },
   board(id) { return this.req('GET', `/boards/${id}`, { fields: 'name,shortLink,url', lists: 'open', list_fields: 'name,pos', labels: 'all', label_fields: 'name,color', members: 'all', member_fields: 'fullName,initials' }); },
   cards(id) { return this.req('GET', `/boards/${id}/cards/open`, { fields: 'name,desc,idList,due,dueComplete,labels,idLabels,dateLastActivity,shortUrl,pos', checklists: 'all', attachments: 'true', attachment_fields: 'name,url,date,mimeType' }); },
+  /* Nur lesen: Karten und Listen eines anderen Boards für die Suche */
+  async searchBoard(id) { const [b, cards] = await Promise.all([this.req('GET', `/boards/${id}`, { fields: 'name,shortLink', lists: 'open', list_fields: 'name' }), this.req('GET', `/boards/${id}/cards/open`, { fields: 'name,desc,idList,shortUrl' })]); return { lists: b.lists || [], cards }; },
   async actions(id, since) {
     // Kommentare, Listenwechsel und Anlage aller Karten, seitenweise (Trello liefert max. 1000 je Abruf)
     const out = []; let before;

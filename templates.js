@@ -71,19 +71,22 @@ const OBJECTIONS = [
 ];
 const QUICK_NOTES = ['Rückruf gewünscht', 'Unterlagen fehlen', 'Hat Erhöhungsschreiben', 'Will Angebot', 'Partner entscheidet mit', 'Abends besser erreichbar'];
 
+/* Nur Vor- und Nachname, nie anderer Text der Karte. Leer, wenn kein sicherer Name da ist. */
+const personName = (l) => (l.greet === undefined ? l.name || '' : l.greet);
 function salutation(l, short) {
   const t = (l.title || '').toLowerCase();
-  if (/herr/.test(t)) return short ? `Hallo Herr ${l.last}` : `Sehr geehrter Herr ${l.last}`;
-  if (/frau/.test(t)) return short ? `Hallo Frau ${l.last}` : `Sehr geehrte Frau ${l.last}`;
-  return `Guten Tag ${l.name}`;
+  if (l.last && /herr/.test(t)) return short ? `Hallo Herr ${l.last}` : `Sehr geehrter Herr ${l.last}`;
+  if (l.last && /frau/.test(t)) return short ? `Hallo Frau ${l.last}` : `Sehr geehrte Frau ${l.last}`;
+  const n = personName(l); return n ? `Guten Tag ${n}` : 'Guten Tag';
 }
 function fmtTermin(d) { return d ? d.toLocaleString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr' : ''; }
 function fillTpl(text, l, s) {
   const ins = l.insurer || 'Ihrer Gesellschaft';
-  const cost = increaseCost(l);
+  const cost = increaseCost(l), person = personName(l);
+  const put = (v) => (m) => (v ? (m[0] === ' ' ? ' ' : '') + v : ''); // ohne Namen auch kein Leerzeichen vor dem Komma
   return String(text || '')
     .replace(/\{anrede\}/g, salutation(l)).replace(/\{anrede_kurz\}/g, salutation(l, true))
-    .replace(/\{vorname\}/g, l.first || '').replace(/\{nachname\}/g, l.last || '').replace(/\{name\}/g, l.name)
+    .replace(/ ?\{vorname\}/g, put(person && !/^\S\.$/.test(l.first || '') ? l.first : '')).replace(/ ?\{nachname\}/g, put(person ? l.last : '')).replace(/ ?\{name\}/g, put(person))
     .replace(/\{gesellschaft_kurz\}/g, l.insurer ? l.insurer + ': ' : '')
     .replace(/\{gesellschaft\}/g, ins).replace(/\{beitrag\}/g, l.premium || '').replace(/\{anrufe\}/g, String(l.attempts || 1))
     .replace(/\{absender\}/g, s.signature || s.name || '').replace(/\{telefon\}/g, s.phone || '')

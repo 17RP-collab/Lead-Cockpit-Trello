@@ -10,7 +10,7 @@ const STAGES = [
 function guessStage(name) {
   const n = name.toLowerCase();
   if (/kein interesse/.test(n)) return 'kein';
-  if (/bezahlt|abschluss|gewonnen/.test(n)) return 'bezahlt';
+  if (/bezahlt|abschluss|gewonnen|geld\s*(ist\s*)?(da|eingegangen|erhalten)(\W|$)/.test(n)) return 'bezahlt';
   if (/optimiert/.test(n)) return 'optimiert';
   if (/angeb|angbeot/.test(n)) return 'angebot';
   if (/mandat.*zur/.test(n)) return 'mandatz';

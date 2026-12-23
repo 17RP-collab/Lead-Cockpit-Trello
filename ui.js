@@ -149,9 +149,9 @@ async function runImport() {
 }
 function searchDialog() {
   dialog(`<input id="sq" type="search" placeholder="Name, Telefon, E-Mail, Gesellschaft …" autofocus><div id="sres" class="list"></div>`, 'search');
-  const run = () => { const q = $('#sq').value.trim().toLowerCase(), qd = q.replace(/\D/g, ''); if (q.length < 2) { $('#sres').innerHTML = ''; return; }
-    const r = A.leads.filter((l) => l.name.toLowerCase().includes(q) || (l.email || '').toLowerCase().includes(q) || (qd.length >= 4 && ((l.phone || '') + (l.phone2 || '')).includes(qd)) || (l.insurer || '').toLowerCase().includes(q)).slice(0, 20);
-    $('#sres').innerHTML = r.map((l) => leadRow(l, l.listName)).join('') || '<p class="muted">Nichts gefunden.</p>'; };
+  const run = () => { const q = $('#sq') ? $('#sq').value.trim().toLowerCase() : ''; if (!$('#sres')) return; if (q.length < 2) { $('#sres').innerHTML = ''; return; }
+    const r = A.leads.filter((l) => leadHit(l, q)).slice(0, 20);
+    $('#sres').innerHTML = (r.map((l) => leadRow(l, l.listName)).join('') + otherBoardsHtml(q, run)) || '<p class="muted">Nichts gefunden.</p>'; };
   $('#sq').addEventListener('input', run); setTimeout(() => $('#sq').focus(), 50);
 }
 
@@ -226,7 +226,7 @@ const ACT = {
   cost: () => {}, saveKey: () => { const k = $('#s-key').value.trim(); localStorage.setItem('lc.tkey', k); Trello.key = k; render(); },
   trelloLogin: () => { location.href = Trello.authUrl(Trello.key, location.origin + location.pathname); },
   saveTok: () => { const t = $('#s-tok').value.trim(); if (t) { localStorage.setItem('lc.ttok', t); Trello.token = t; sync(true); render(); } },
-  trelloLogout: () => { if (!confirm('Trello trennen? Die App vergisst den Zugang auf diesem Gerät.')) return; localStorage.removeItem('lc.ttok'); Trello.token = ''; A.S = null; render(); },
+  trelloLogout: () => { if (!confirm('Trello trennen? Die App vergisst den Zugang auf diesem Gerät.')) return; localStorage.removeItem('lc.ttok'); Trello.token = ''; A.S = null; forgetOtherBoards(); render(); },
   loadBoards: async () => { A.boards = await Trello.boards(); render(); },
   gconnect: () => { localStorage.removeItem('lc.gsilentFail'); if (!A.settings.googleClientId) { location.hash = '#/einstellungen'; return toast('Bitte zuerst die Google Client-ID eintragen.', true); } Google.login(A.settings.googleClientId); },
   gdisconnect: () => { Google.disconnect(); render(); },

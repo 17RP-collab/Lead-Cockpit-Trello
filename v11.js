@@ -212,11 +212,11 @@ const DL_TESTS = {
   sleep: (l, now) => l.stage === 'lead' && !l.wrong && now - (l.lastContact || l.lastCall || l.inDate) > 30 * DAY, prozess: (l) => ['mandat', 'mandatz', 'angebot'].includes(l.stage), open: (l) => !closedStage(l),
 };
 function dlPool() {
-  const f = V.f, now = new Date(), q = f.q.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  const f = V.f, now = new Date(), q = f.q.trim().toLowerCase();
   const test = DL_TESTS[f.k];
   const base = f.k === 'now' || !test ? callQueue() : A.leads.filter((l) => test(l, now)).sort((a, b) => b.score - a.score);
   return base.filter((l) => (!f.list || l.list === f.list) && (!f.ins || l.insurer === f.ins) && (!f.min || l.premiumValue >= +f.min) && (!f.tag || (D.tags[l.id] || []).includes(f.tag))
-    && (!q || l.name.toLowerCase().includes(q) || (l.email || '').toLowerCase().includes(q) || (qd.length >= 4 && ((l.phone || '') + (l.phone2 || '')).includes(qd))));
+    && (!q || leadHit(l, q)));
 }
 const RES_C = (r) => (['Termin gemacht', 'Erreicht'].includes(r) ? 'g' : ['Kein Interesse', 'Falsche Nummer'].includes(r) ? 'r' : 'a');
 const allTags = () => [...new Set(Object.values(D.tags).flat())].sort((a, b) => a.localeCompare(b, 'de'));

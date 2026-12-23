@@ -1,5 +1,5 @@
 LEAD-COCKPIT FÜR TRELLO · Anleitung
-Version 1.5.0 · für iPhone, Android und Mac
+Version 1.5.1 · für iPhone, Android und Mac
 
 Die App liest und schreibt direkt in dein Trello-Board (du wählst es beim ersten Start).
 Es gibt keinen eigenen Server. Deine Lead-Daten liegen nur in Trello und auf deinen Geräten.
@@ -254,11 +254,42 @@ Alles ist unter Einstellungen > „🧩 Funktionen ein und aus“ einzeln abscha
   am Handy über die Karte unter Heute.
 
 
-9. UPDATE AUF 1.5.0 HOCHLADEN
+9. NEU IN 1.5.1
+
+🔎 Suche
+  Findet auch Leads aus deinen anderen Trello-Boards, egal in welchem Board du gerade bist.
+  Gilt für die Suche oben (⌘K) und das Suchfeld in „Alle Leads“. Treffer antippen zeigt die
+  Kundendaten, von dort kannst du anrufen, die Karte in Trello öffnen oder das Board wechseln.
+  Die anderen Boards werden nur gelesen, höchstens alle 10 Minuten neu. Notizen durchsucht die
+  App nur im aktuellen Board. Abschalten: Einstellungen > Funktionen ein und aus.
+  Telefonnummern: 0151, +49 151, 49151, 0049151 und 490151 finden dasselbe. Leerzeichen,
+  Striche und Klammern sind egal, ein Teil der Nummer reicht. Rückrufnummern in Notizen
+  werden auch gefunden.
+  Am Handy passt das Suchfenster jetzt auf den Bildschirm.
+
+👤 Name
+  Steht im Kartentitel nur Datum und Uhrzeit, zeigt die App den Namen aus der Karte. Gibt es
+  keinen, nimmt sie den Namen aus der E-Mail (max.muster@... wird Max Muster), sonst die
+  E-Mail oder die Telefonnummer. Stimmt ein Name nicht: Lead öffnen > Kundendaten > bearbeiten.
+  WhatsApp- und E-Mail-Vorlagen nutzen nur Vor- und Nachnamen. Ist der Name unsicher (nur ein
+  Wort aus der E-Mail), steht dort „Guten Tag“ ohne Namen.
+
+📋 Kundendaten
+  Der Geburtstag steht nicht mehr unter Tarif, sondern unter Geburtstag. „Eingang“ ist der Tag,
+  an dem sich der Lead eingetragen hat (aus dem Kartentitel). Beiträge wie „450€ bis 1000€“
+  stehen jetzt unter Beitrag. Nummern wie „+49 0151 ...“ werden richtig gewählt.
+  Deine Karten in Trello werden dabei nicht verändert.
+
+💶 Liste „Geld da“
+  Zählt als bezahlt: Diese Kunden erscheinen nicht mehr als neu und nicht in den Anruf-Listen.
+  Andere Zuordnung: Einstellungen > Listen.
+
+
+10. UPDATE AUF 1.5.1 HOCHLADEN
 
   GitHub > dein Repository > „Add file“ > „Upload files“ > ALLE Dateien aus dem Zip-Ordner
   „lead-cockpit-trello“ (auch den Ordner icons) hineinziehen > „Commit changes“.
-  Neue Dateien in 1.5: v15.js, v15.css. Geändert: index.html, sw.js, app.js, v13.js, ANLEITUNG.txt.
-  (Kommst du von 1.0.x: auch v11.js, v12.js, v13.js, v11.css, ui.js, model.js, parse.js.)
-  Nach 1 bis 2 Minuten die App öffnen. Oben in den Einstellungen steht dann „Version 1.5.0“.
+  Neue Datei in 1.5.1: suche.js. Geändert: index.html, sw.js, app.js, app.css, parse.js, model.js,
+  templates.js, trello.js, views.js, ui.js, v11.js, v12.js, ANLEITUNG.txt.
+  Nach 1 bis 2 Minuten die App öffnen. Oben in den Einstellungen steht dann „Version 1.5.1“.
   Steht dort noch die alte Version: App ganz schließen und neu öffnen (manchmal zweimal).
