@@ -1,5 +1,5 @@
 LEAD-COCKPIT FÜR TRELLO · Anleitung
-Version 1.5.2 · für iPhone, Android und Mac
+Version 1.6.0 · für iPhone, Android und Mac
 
 Die App liest und schreibt direkt in dein Trello-Board (du wählst es beim ersten Start).
 Es gibt keinen eigenen Server. Deine Lead-Daten liegen nur in Trello und auf deinen Geräten.
@@ -314,11 +314,61 @@ Alles ist unter Einstellungen > „🧩 Funktionen ein und aus“ einzeln abscha
   sobald du gerade nichts tippst und nicht telefonierst. Sonst erscheint „Jetzt laden“.
 
 
-11. UPDATE AUF 1.5.2 HOCHLADEN
+11. NEU IN 1.5.3 (Design)
+
+  Anruf-Modus: Die Ergebnis-Knöpfe stehen immer unten, am Handy direkt über dem Menü. Der Lead steht
+  ganz oben, Tipps und Anruf-Block darunter.
+  Heute und Leads: Namen sind vollständig zu lesen, die Knöpfe haben eine eigene Zeile.
+  Leads am Handy: Die Filter sind eingeklappt, „Filter“ öffnet sie. In Klammern steht, wie viele aktiv sind.
+  Vorlagen passen am Handy in die Breite.
+  Lead-Akte: WhatsApp, Mail und Termin sind groß, der Rest steht unter „Mehr Aktionen“.
+  Größere Tippflächen, bessere Farben in Hell und Dunkel, lange Texte mit „Mehr lesen“.
+  Abschalten: Einstellungen > Funktionen ein und aus > Darstellung.
+
+
+12. UPDATE AUF 1.5.3 HOCHLADEN
 
   GitHub > dein Repository > „Add file“ > „Upload files“ > ALLE Dateien aus dem Zip-Ordner
   „lead-cockpit-trello“ (auch den Ordner icons) hineinziehen > „Commit changes“.
-  Neue Datei in 1.5.2: v152.js. Wichtig: index.html muss mit hoch. Geändert: index.html, sw.js, app.js, parse.js, trello.js, suche.js,
-  views.js, ui.js, v15.css, ANLEITUNG.txt.
-  Etwa 10 Minuten warten, dann die App auf PC und Handy ganz schließen und neu öffnen (dieses eine
-  Mal noch von Hand). In den Einstellungen steht dann „Version 1.5.2“.
+  Neue Dateien seit 1.5.2: v153.js, v153.css. War 1.5.2 noch nicht online, reicht dieses eine Paket.
+  Etwa 10 Minuten warten, dann die App auf PC und Handy schließen und neu öffnen.
+  In den Einstellungen steht dann „Version 1.5.3“.
+
+
+13. NEU IN 1.6.0 (Schneller telefonieren)
+
+📱 Heute am Handy
+  Unter jedem Namen stehen zwei große Knöpfe: „Anrufen“ und „WhatsApp“. WhatsApp öffnet nur einen
+  Entwurf, gesendet wird erst, wenn du in WhatsApp auf Senden tippst.
+
+✅ „Heute fertig?“ (oben unter „Heute“)
+  Zeigt offene Rückrufe, Termine und Aufgaben von heute. „Rückrufe jetzt anrufen“ startet den
+  Anruf-Modus genau mit diesen Leads.
+  Ab 15 Uhr erinnert dich die App einmal am Tag an Rückrufe, die du heute noch nicht angerufen hast.
+  Das geht nur, solange die App offen ist. Uhrzeit änderbar in den Einstellungen.
+
+📞 Anruf-Modus
+  Fortschritt: „12 von 40 geschafft, 7 erreicht“.
+  Tagesziel mit drei Balken: Anrufe, Erreicht, Termine.
+  Notiz-Bausteine passend zum Ergebnis: Ein Tipp füllt die Notiz und umrandet den passenden
+  Ergebnis-Knopf. Tasten am PC: Alt + 1 bis 6 (nochmal drücken für den nächsten Text) und
+  Umschalt + 1 bis 9 für den sichtbaren Baustein. Eigene Texte: Einstellungen > Schneller telefonieren.
+  Rückruf um: Ein Tipp auf „Heute 17 Uhr“ trägt „Später anrufen“ ein, setzt die Wiedervorlage in
+  Trello und geht zum nächsten Lead. Solange unten „Rückgängig“ steht, ist noch nichts in Trello.
+
+📋 E-Mail kopieren: direkt neben der Nummer, im Anruf-Modus und in der Lead-Akte.
+
+🔎 Suche mit Vorschlägen
+  Vor dem Tippen: zuletzt geöffnete Leads und deine größten Gesellschaften. Ein Tipp auf „Allianz“
+  zeigt alle Allianz-Leads. Bei einem Tippfehler zeigt die Suche ähnliche Namen.
+
+Abschalten: Einstellungen > Funktionen ein und aus. Jeder Punkt einzeln.
+
+
+14. UPDATE AUF 1.6.0 HOCHLADEN
+
+  GitHub > dein Repository > „Add file“ > „Upload files“ > ALLE Dateien aus dem Zip-Ordner
+  „lead-cockpit-trello“ (auch den Ordner icons) hineinziehen > „Commit changes“.
+  Die Pakete 1.5.2 und 1.5.3 brauchst du nicht mehr, hier ist alles drin.
+  Etwa 10 Minuten warten, dann die App auf PC und Handy schließen und neu öffnen.
+  In den Einstellungen steht dann „Version 1.6.0“.

@@ -1,0 +1,68 @@
+/* Lead-Cockpit für Trello · Version 1.5.3: Design (mehr Luft, feste Ergebnis-Leiste, besser lesbar) */
+/* Farben mit genug Kontrast (Ziel 4,5:1). --fill = Flächen mit weißer Schrift */
+:root{--p:#3350ea;--p2:#5f3cf0;--g:#0b7a43;--r:#c81e1e;--a:#9a4a06;--faint:#5b6270;--fill:#3b5bfd;--fill2:#6d4dfd;--fillg:#0b7a43;--fillr:#dc2626}
+[data-theme=dark]{--p:#8ea2ff;--p2:#b3a2ff;--g:#4ade80;--r:#fb8a8a;--a:#fbbf24;--faint:#a3aec0;--fill:#4460f1;--fill2:#6d4dfd}
+.btn:not(.o){background:var(--fill)}.btn.red:not(.o){color:#fff}.ib.pr{background:var(--fill);border-color:var(--fill)}
+.logo{background:linear-gradient(135deg,var(--fill),var(--fill2))}.avbig,.ev.mine .av{background:var(--fill2)}.badge,.toast.bad,.chip.rec,.btn.rec{background:var(--fillr);color:#fff}
+.k.gr{background:var(--fillg)}.k.gr small,.k.gr span,.k.gr b{color:#fff}.numcopy small{opacity:1}.numcopy.done{background:var(--fillg);border-color:var(--fillg)}
+.conn .av:not([style]){background:#5b6270}.col>small.muted,.colh~small{color:var(--muted)}.qn .chip small,.loss .chip small{opacity:1;color:var(--faint)}.chip.on small{color:inherit!important}
+.slot.past{opacity:.6}.day.we{opacity:.8}
+
+/* Nichts breiter als der Bildschirm */
+.tpl{grid-template-columns:300px minmax(0,1fr)}.tpl>*{min-width:0}.tpl .it{overflow-wrap:anywhere}
+input,select,textarea{max-width:100%}
+
+/* Feste Ergebnis-Leiste im Anruf-Modus */
+#v153bar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(16,24,40,.08);padding:12px 24px calc(14px + var(--safe-b))}
+#v153bar .res{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;max-width:1272px;margin:0 auto}
+#v153bar .btn{min-height:54px;padding:6px 10px;font-size:15px;justify-content:center;white-space:normal;line-height:1.2;gap:7px}
+#v153bar .btn[data-r="Erreicht"]{border-color:var(--g)}#v153bar .btn[data-r="Termin gemacht"]{background:var(--fill);border-color:var(--fill);color:#fff}
+#v153bar .btn[data-r="Termin gemacht"] .ico{color:#fff}#v153bar .btn[data-r="Termin gemacht"] kbd{color:#fff;border-color:rgba(255,255,255,.6)}
+body:has(#v153bar) main{padding-bottom:130px}body:has(#v153bar) .toast,body:has(#v153bar) #v11undo,body:has(#v153bar) #updBar{bottom:calc(110px + var(--safe-b))}body:has(#v11undo) .toast{bottom:calc(190px + var(--safe-b))}
+
+/* Mehr Luft */
+html.v153luft .card{padding:20px}html.v153luft h3{margin-bottom:14px;flex-wrap:wrap}html.v153luft .card>p.muted{line-height:1.55;margin:0 0 14px}
+html.v153luft .row{padding:13px 4px}html.v153luft .row .t span{margin-top:3px}html.v153luft .row-btns{flex-wrap:wrap}
+html.v153luft .v15heute{gap:16px}html.v153luft .qn,html.v153luft .tabs2{gap:9px}
+.row .t span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+/* Lange Erklärtexte */
+.v153clamp{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;margin-bottom:2px!important}
+.v153clamp:has(+ .v153tgl[hidden]){margin-bottom:14px!important}
+.v153tgl{font-size:13px;font-weight:600;min-height:32px;padding:0;margin:0 0 10px;display:block}.v153tgl[hidden]{display:none}
+/* Lead-Akte: drei große Knöpfe, Rest unter „Mehr“ */
+.v153more{flex:1 1 100%;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}
+.v153more summary{cursor:pointer;font-weight:600;padding:11px 0;font-size:14px;margin:0}.v153more[open]{padding-bottom:14px}.v153more .in{display:flex;flex-wrap:wrap;gap:8px}
+.sh-acts>.btn.v153big{min-height:46px;padding:0 20px;font-size:15px}
+.v153more summary{list-style:none;display:flex;justify-content:space-between}.v153more summary::-webkit-details-marker{display:none}.v153more summary::after{content:"▾";color:var(--muted)}.v153more[open] summary::after{content:"▴"}
+.v153fb{display:none}
+/* Heute: schmale Karten, Name vollständig, Knöpfe darunter */
+.row.lead .t b{white-space:normal;overflow-wrap:anywhere}
+.v15heute .row.lead{flex-wrap:wrap;row-gap:10px}.v15heute .row.lead>.t{flex:1 1 calc(100% - 110px)}.v15heute .row.lead>.acts{margin-left:21px}
+
+@media (max-width:900px){
+  /* größere Tippflächen, kein Hineinzoomen am iPhone */
+  .btn{min-height:44px}.btn.sm,.res .btn.sm{min-height:40px;padding:7px 13px}.chip{min-height:38px;padding:6px 13px}.ib,.ib.dladd{height:44px;min-width:44px}button.search,.status{min-height:40px;min-width:40px}.star{min-width:36px;min-height:36px}.lnk{min-height:32px}
+  .ic{width:44px;height:44px}.tpl .it{padding:11px 10px}label.chk{min-height:42px}input,select,textarea,.moodrow input,.tagin{font-size:16px;min-height:42px}input[type=checkbox]{min-height:0;width:20px;height:20px}
+  .bottom{height:calc(63px + var(--safe-b));align-items:center}.bottom a{font-size:12px}.top{padding-left:12px;padding-right:8px}
+  html.v153luft .card{padding:18px 16px}html.v153luft main{padding:18px 14px 34px}
+  .tpl{grid-template-columns:minmax(0,1fr)}.tpl .tl{max-height:52vh;overflow-y:auto}
+  /* Lead-Zeilen: Name ganz oben, Knöpfe in eigener Zeile */
+  .row.lead:has(>.acts):not([class*="ak-"]),.row.lead:has(>.btn),.row.lead:has(>.v15wv){flex-wrap:wrap;row-gap:10px}
+  .row.lead:has(>.acts):not([class*="ak-"])>.t,.row.lead:has(>.btn)>.t{flex:1 1 calc(100% - 110px)}
+  .row.lead:not([class*="ak-"])>.acts{flex:1 1 auto;margin-left:21px}.row.lead:not([class*="ak-"])>.acts .ib.pr{flex:1 1 auto;max-width:220px}
+  .row.lead:not(:has(.btn)):not([class*="ak-"])>.acts .ib.pr{display:inline-flex;align-items:center;justify-content:center;gap:8px}.row.lead:not(:has(.btn)):not([class*="ak-"])>.acts .ib.pr::after{content:"Anrufen";font-size:14px;font-weight:600}
+  /* Leads: Filter einklappbar */
+  .v153fb{display:inline-flex}.filters:has(>.v153fb){gap:10px}
+  .filters:has(>.v153fb)>#fq{flex:1 1 100%}.filters>.v153fb,.filters:has(>.v153fb)>[data-f=sort]{flex:1 1 40%}
+  html:not(.v153fo) .filters:has(>.v153fb)>*:not(#fq):not(.v153fb):not([data-f=sort]){display:none}
+  .qn.qf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 10px;padding:0 14px}.qn.qf .chip{flex:none}
+  /* Anruf-Modus: Leiste über dem Menü */
+  #v153bar{bottom:calc(63px + var(--safe-b));padding:10px 12px}
+  #v153bar .res{grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}#v153bar .res .btn{grid-column:span 3;min-height:46px;font-size:12.5px;padding:4px 5px;gap:4px;flex-direction:column}#v153bar .res .btn:nth-child(-n+3){grid-column:span 4;font-size:14px;flex-direction:row;min-height:48px}
+  #v153bar .res .ico{width:16px;height:16px}#v153bar kbd{display:none}
+  body:has(#v153bar) main{padding-bottom:170px!important}body:has(#v153bar) .toast,body:has(#v153bar) #v11undo,body:has(#v153bar) #updBar{bottom:calc(205px + var(--safe-b))}body:has(#v153bar):has(#v11undo) .toast{bottom:calc(285px + var(--safe-b))}
+  .v153an .v153keys{display:none}.v153an .head{margin-bottom:12px;gap:8px}.v153an .head .row-btns{flex-wrap:wrap;width:100%;justify-content:flex-start;margin:0}.v153an .head .row-btns .btn{padding:0 9px;font-size:13px;flex:1 1 auto}.v153an .head .row-btns{gap:7px}.v153an .head .row-btns .ico{display:none}
+  .head .row-btns{justify-content:flex-start}.sh-acts>.btn.v153big{flex:1 1 auto;padding:0 10px}
+  .v153an #v11blk .muted{display:none}.v153an #v11blk{margin:0 0 10px}
+  .v153an .who{gap:12px;flex-wrap:wrap}.v153an .avbig{display:none}.v153an .timer{font-size:24px}.v153an .bigphone{margin:10px 0 4px}.v153an .bigphone .phone{flex:1}.v153an .bigphone .copy{flex:1}
+}

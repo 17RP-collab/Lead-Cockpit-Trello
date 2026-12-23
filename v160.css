@@ -1,0 +1,31 @@
+/* Lead-Cockpit für Trello · Version 1.6.0: Schneller telefonieren */
+.v160prog{margin:-4px 0 14px}.v160prog .bar{height:8px;margin:0}
+.goalbar.v160goal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0 0 16px;font-weight:500}
+.v160goal>div{min-width:0}.v160goal span{display:block;font-size:14px;margin-bottom:7px}.v160goal .bar{max-width:none;margin:0;height:8px}
+.v160goal .full .bar i{background:var(--fillg)}
+.bilanz[hidden]{display:none}
+.v160tabs{display:flex;flex-wrap:wrap;gap:2px;margin:12px 0 10px;border-bottom:1px solid var(--line)}
+.v160tabs button{font:inherit;font-size:14px;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;border-radius:8px 8px 0 0;padding:9px 12px;margin-bottom:-1px;cursor:pointer}
+.v160tabs button.on{color:var(--p);border-bottom-color:var(--p)}.v160tabs button:hover{background:var(--ps)}
+.v160cb h4{margin-top:18px}.v160cb p.muted{margin:8px 0 0;font-size:13px}
+.btn.v160next{outline:3px solid var(--p);outline-offset:2px}
+.v160mail{min-width:0;max-width:100%}.v160mail span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v160wa{display:none}
+.v160hint{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.v160done .modal .v160goal{margin:14px 0 6px}
+.v160wv{margin-bottom:8px}
+#sres>.qn{margin:4px 0 10px}#sres .s160 h4{margin:14px 0 4px}
+@media (max-width:900px){
+  .goalbar.v160goal{gap:12px}.v160goal span{font-size:13px;line-height:1.35}.v160goal span b{display:block}
+  .v160tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.v160tabs button{flex:none;min-height:44px}
+  .bigphone .v160mail{flex:1 1 100%}
+  /* Heute: zwei große Knöpfe unter dem Namen, Kleineres dahinter */
+  .row.lead.v160big{flex-wrap:wrap;gap:10px 8px}.row.lead.v160big>.acts{display:contents}
+  .row.lead.v160big .ib.pr,.row.lead.v160big .v160wa{order:1;flex:1 1 100%!important;font-family:inherit;max-width:none!important;width:auto;height:50px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:600}
+  .row.lead.v160big:has(.v160wa) .ib.pr,.row.lead.v160big .v160wa{flex-basis:calc(50% - 4px)!important}
+  .row.lead.v160big .ib.pr::after{content:"Anrufen"!important}
+  .row.lead.v160big .v160wa{border-color:var(--g);color:var(--g)}
+  .row.lead.v160big>.acts .ib:not(.pr):not(.v160wa){order:2;flex:none;height:44px;width:48px}.row.lead.v160big>.t~:not(.acts):not(.tag){order:3;margin:0}
+  .head:has(>[data-act=done160])>.btn.o{flex:1 1 auto;padding:0 8px;font-size:13.5px}
+}
+.head:has(>[data-act=done160])>div:first-child{margin-right:auto}
